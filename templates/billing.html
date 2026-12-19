@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Billing & Payments</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="main-content">
+      <div class="topbar">
+        <h2>Billing & Payment Management</h2>
+        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+      </div>
+
+      <div class="page-heading">
+        <h1>Billing & Payments</h1>
+        <p>Generate customer bills and maintain payment records.</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, message in messages %}
+      <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %} {% endif %} {% endwith %}
+
+      <div class="content-card">
+        <h3 class="section-title">Generate New Bill</h3>
+
+        <form method="POST" class="data-form">
+          <input type="hidden" name="action" value="create_bill" />
+
+          <div class="form-group">
+            <label>Select Booking</label>
+            <select name="booking_id" required>
+              <option value="">Select Booking</option>
+              {% for booking in bookings %}
+              <option value="{{ booking.id }}">
+                Booking #{{ booking.id }} - {{ booking.customer_name }} - Room
+                {{ booking.room_number }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Room Charges (₹)</label>
+            <input
+              type="number"
+              name="room_charges"
+              min="0"
+              step="0.01"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Food Charges (₹)</label>
+            <input
+              type="number"
+              name="food_charges"
+              min="0"
+              step="0.01"
+              value="0"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Other Charges (₹)</label>
+            <input
+              type="number"
+              name="other_charges"
+              min="0"
+              step="0.01"
+              value="0"
+              required
+            />
+          </div>
+
+          <button type="submit" class="primary-button">Generate Bill</button>
+        </form>
+        <p>
+          Enter the final charges manually. The system adds them to calculate
+          the bill total.
+        </p>
+      </div>
+
+      <div class="content-card">
+        <h3 class="section-title">Record Payment</h3>
+
+        <form method="POST" class="data-form">
+          <input type="hidden" name="action" value="record_payment" />
+
+          <div class="form-group">
+            <label>Select Bill</label>
+            <select name="bill_id" required>
+              <option value="">Select Bill</option>
+              {% for bill in bills %}
+              <option value="{{ bill.id }}">
+                Bill #{{ bill.id }} - {{ bill.customer_name }} - ₹{{
+                "%.2f"|format(bill.total_amount) }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Payment Amount (₹)</label>
+            <input
+              type="number"
+              name="amount"
+              min="0.01"
+              step="0.01"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Payment Method</label>
+            <select name="payment_method" required>
+              <option value="">Select Method</option>
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Payment Status</label>
+            <select name="payment_status" required>
+              <option value="Pending">Pending</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+
+          <button type="submit" class="primary-button">Save Payment</button>
+        </form>
+      </div>
+
+      <div class="content-card">
+        <h3 class="section-title">Generated Bills</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Bill ID</th>
+                <th>Booking ID</th>
+                <th>Customer</th>
+                <th>Room Charges</th>
+                <th>Food Charges</th>
+                <th>Other Charges</th>
+                <th>Total</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for bill in bills %}
+              <tr>
+                <td>{{ bill.id }}</td>
+                <td>{{ bill.booking_number }}</td>
+                <td>{{ bill.customer_name }}</td>
+                <td>₹{{ "%.2f"|format(bill.room_charges) }}</td>
+                <td>₹{{ "%.2f"|format(bill.food_charges) }}</td>
+                <td>₹{{ "%.2f"|format(bill.other_charges) }}</td>
+                <td>₹{{ "%.2f"|format(bill.total_amount) }}</td>
+                <td>{{ bill.bill_date }}</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="8">No bills generated yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3 class="section-title">Payment Records</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Payment ID</th>
+                <th>Bill ID</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for payment in payments %}
+              <tr>
+                <td>{{ payment.id }}</td>
+                <td>{{ payment.bill_number }}</td>
+                <td>₹{{ "%.2f"|format(payment.amount) }}</td>
+                <td>{{ payment.payment_method }}</td>
+                <td>{{ payment.payment_status }}</td>
+                <td>{{ payment.payment_date }}</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="6">No payment records yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

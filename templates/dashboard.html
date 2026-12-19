@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | Hotel Management System</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="dashboard-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-icon">H</div>
+          <div>
+            <h2>Grand Hotel</h2>
+            <small>Management System</small>
+          </div>
+        </div>
+
+        <nav class="sidebar-menu">
+          <a href="{{ url_for('dashboard') }}" class="active"> Dashboard </a>
+
+          <a href="{{ url_for('rooms') }}"> Room Management </a>
+
+          <a href="{{ url_for('customers') }}"> Customers </a>
+
+          <a href="{{ url_for('booking') }}"> Reservations </a>
+
+          <div class="menu-heading">HOTEL OPERATIONS</div>
+
+          <a href="{{ url_for('checkin') }}"> Check-in / Check-out </a>
+
+          <a href="{{ url_for('staff') }}"> Staff Management </a>
+
+          <a href="{{ url_for('suppliers') }}"> Supplier Management </a>
+
+          <a href="{{ url_for('restaurant') }}"> Restaurant </a>
+
+          <a href="{{ url_for('sales') }}"> Sales & Purchases </a>
+
+          <a href="{{ url_for('billing') }}"> Billing & Payments </a>
+
+          <a href="{{ url_for('reports') }}"> Reports </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <p>Logged in as</p>
+          <strong>{{ session.get('username') }}</strong>
+          <small>{{ session.get('role') }}</small>
+
+          <a href="{{ url_for('logout') }}" class="logout-link"> Logout </a>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Welcome to Hotel Management System</p>
+          </div>
+
+          <div class="admin-profile">
+            <div class="profile-circle">A</div>
+            <div>
+              <strong>{{ session.get('username') }}</strong>
+              <small>{{ session.get('role') }}</small>
+            </div>
+          </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if
+        messages %} {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %} {% endif %} {% endwith %}
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+          <div>
+            <h2>Welcome Back, {{ session.get('username') }}!</h2>
+            <p>Here is an overview of your hotel activities.</p>
+          </div>
+
+          <div class="welcome-symbol">✦</div>
+        </section>
+
+        <!-- Statistics Cards -->
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">▣</div>
+            <p>Total Rooms</p>
+            <h2>{{ rooms }}</h2>
+            <small>Rooms registered in system</small>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">♙</div>
+            <p>Total Customers</p>
+            <h2>{{ customers }}</h2>
+            <small>Registered customers</small>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">▤</div>
+            <p>Total Bookings</p>
+            <h2>{{ bookings }}</h2>
+            <small>All booking records</small>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">♧</div>
+            <p>Total Staff</p>
+            <h2>{{ staff }}</h2>
+            <small>Staff members registered</small>
+          </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="quick-section">
+          <h2>Quick Actions</h2>
+          <p>Access frequently used hotel operations.</p>
+
+          <div class="quick-grid">
+            <a href="{{ url_for('rooms') }}" class="quick-card">
+              <span>▣</span>
+              <h3>Manage Rooms</h3>
+              <p>Add and view hotel rooms</p>
+            </a>
+
+            <a href="{{ url_for('customers') }}" class="quick-card">
+              <span>♙</span>
+              <h3>Manage Customers</h3>
+              <p>Register and view customers</p>
+            </a>
+
+            <a href="{{ url_for('booking') }}" class="quick-card">
+              <span>▤</span>
+              <h3>New Reservation</h3>
+              <p>Create a hotel booking</p>
+            </a>
+
+            <a href="{{ url_for('checkin') }}" class="quick-card">
+              <span>✓</span>
+              <h3>Guest Check-in</h3>
+              <p>Manage guest arrival and departure</p>
+            </a>
+
+            <a href="{{ url_for('restaurant') }}" class="quick-card">
+              <span>♨</span>
+              <h3>Restaurant</h3>
+              <p>Manage food orders</p>
+            </a>
+
+            <a href="{{ url_for('billing') }}" class="quick-card">
+              <span>₹</span>
+              <h3>Billing</h3>
+              <p>Manage bills and payments</p>
+            </a>
+
+            <a href="{{ url_for('reports') }}" class="quick-card">
+              <span>▥</span>
+              <h3>View Reports</h3>
+              <p>View hotel business reports</p>
+            </a>
+          </div>
+        </section>
+
+        <footer class="dashboard-footer">
+          Hotel Management System | Project Dashboard | 2026
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

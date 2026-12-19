@@ -1,0 +1,362 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Management | Hotel Management System</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="dashboard-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-icon">H</div>
+          <div>
+            <h2>Grand Hotel</h2>
+            <small>Management System</small>
+          </div>
+        </div>
+
+        <nav class="sidebar-menu">
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('rooms') }}">Room Management</a>
+          <a href="{{ url_for('customers') }}">Customers</a>
+          <a href="{{ url_for('booking') }}">Reservations</a>
+
+          <div class="menu-heading">HOTEL OPERATIONS</div>
+          <a href="{{ url_for('staff') }}" class="active">Staff Management</a>
+          <span class="menu-disabled">Supplier Management</span>
+          <span class="menu-disabled">Restaurant</span>
+          <span class="menu-disabled">Billing & Payments</span>
+          <span class="menu-disabled">Reports</span>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <p>Logged in as</p>
+          <strong>{{ session.get('username') }}</strong>
+          <small>{{ session.get('role') }}</small>
+          <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1>Staff Management</h1>
+            <p>Manage hotel employees and salary records.</p>
+          </div>
+
+          <div class="admin-profile">
+            <div class="profile-circle">A</div>
+            <div>
+              <strong>{{ session.get('username') }}</strong>
+              <small>{{ session.get('role') }}</small>
+            </div>
+          </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if
+        messages %} {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %} {% endif %} {% endwith %}
+
+        <section class="page-heading">
+          <h2>Employee Records</h2>
+          <p>Register, search and manage hotel employees.</p>
+        </section>
+
+        <!-- Staff Overview -->
+        <section class="content-card">
+          <h2>Staff Overview</h2>
+
+          <div class="section-title-row">
+            <div>
+              <p>Total Registered Employees</p>
+              <h2>{{ total_staff }}</h2>
+            </div>
+
+            <div>
+              <p>Total Monthly Salary</p>
+              <h2>â‚¹{{ "%.2f"|format(total_salary or 0) }}</h2>
+            </div>
+          </div>
+
+          <h3>Position-wise Staff</h3>
+
+          {% if position_summary %}
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Job Position</th>
+                  <th>Number of Employees</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for position, count in position_summary.items() %}
+                <tr>
+                  <td>{{ position }}</td>
+                  <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p>No position summary available.</p>
+          {% endif %}
+        </section>
+
+        <!-- Add Staff Form -->
+        <section class="content-card">
+          <h2>Add New Staff Member</h2>
+
+          <form method="POST" action="{{ url_for('staff') }}" class="data-form">
+            <div class="form-group">
+              <label>Employee Name</label>
+              <input
+                type="text"
+                name="name"
+                placeholder="Enter employee name"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" name="phone" placeholder="Enter phone number" />
+            </div>
+
+            <div class="form-group">
+              <label>Job Position</label>
+              <select name="position" required>
+                <option value="">Select Position</option>
+                <option value="Manager">Manager</option>
+                <option value="Receptionist">Receptionist</option>
+                <option value="Chef">Chef</option>
+                <option value="Housekeeping">Housekeeping</option>
+                <option value="Waiter">Waiter</option>
+                <option value="Security">Security</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Monthly Salary (â‚¹)</label>
+              <input
+                type="number"
+                name="salary"
+                min="0"
+                step="0.01"
+                placeholder="Enter monthly salary"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Joining Date</label>
+              <input type="date" name="joining_date" />
+            </div>
+
+            <button type="submit" class="primary-button">
+              + Add Staff Member
+            </button>
+          </form>
+        </section>
+
+        <!-- Search and Filter -->
+        <section class="content-card">
+          <h2>Search and Filter Staff</h2>
+
+          <form method="GET" action="{{ url_for('staff') }}" class="data-form">
+            <div class="form-group">
+              <label>Search Employee</label>
+              <input
+                type="text"
+                name="search"
+                value="{{ search or '' }}"
+                placeholder="Search by name, phone or position"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Filter by Position</label>
+
+              <select name="position">
+                <option value="">All Positions</option>
+
+                {% for position in [ 'Manager', 'Receptionist', 'Chef',
+                'Housekeeping', 'Waiter', 'Security', 'Other' ] %}
+                <option
+                  value="{{ position }}"
+                  {% if position_filter == position %}selected{%
+                  endif
+                  %}
+                >
+                  {{ position }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <button type="submit" class="primary-button">Search Staff</button>
+
+            <a href="{{ url_for('staff') }}" class="primary-button">
+              Clear Filter
+            </a>
+          </form>
+        </section>
+
+        <!-- All Staff Records -->
+        <section class="content-card">
+          <div class="section-title-row">
+            <div>
+              <h2>All Staff Members</h2>
+              <p>Registered hotel employee details.</p>
+            </div>
+
+            <span class="record-count"> Showing: {{ staff|length }} </span>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Staff ID</th>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Position</th>
+                  <th>Monthly Salary</th>
+                  <th>Joining Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for member in staff %}
+                <tr>
+                  <td>{{ member.id }}</td>
+                  <td>{{ member.name }}</td>
+                  <td>{{ member.phone or '-' }}</td>
+                  <td>{{ member.position }}</td>
+                  <td>â‚¹{{ "%.2f"|format(member.salary or 0) }}</td>
+                  <td>{{ member.joining_date or '-' }}</td>
+
+                  <td>
+                    <!-- Edit Staff -->
+                    <details>
+                      <summary>Edit</summary>
+
+                      <form
+                        method="POST"
+                        action="{{ url_for('edit_staff', staff_id=member.id) }}"
+                        class="data-form"
+                      >
+                        <div class="form-group">
+                          <label>Employee Name</label>
+                          <input
+                            type="text"
+                            name="name"
+                            value="{{ member.name }}"
+                            required
+                          />
+                        </div>
+
+                        <div class="form-group">
+                          <label>Phone Number</label>
+                          <input
+                            type="tel"
+                            name="phone"
+                            value="{{ member.phone or '' }}"
+                          />
+                        </div>
+
+                        <div class="form-group">
+                          <label>Job Position</label>
+
+                          <select name="position" required>
+                            {% for position in [ 'Manager', 'Receptionist',
+                            'Chef', 'Housekeeping', 'Waiter', 'Security',
+                            'Other' ] %}
+                            <option
+                              value="{{ position }}"
+                              {% if member.position == position %}selected{% endif %}
+                            >
+                              {{ position }}
+                            </option>
+                            {% endfor %}
+                          </select>
+                        </div>
+
+                        <div class="form-group">
+                          <label>Monthly Salary (â‚¹)</label>
+                          <input
+                            type="number"
+                            name="salary"
+                            min="0"
+                            step="0.01"
+                            value="{{ member.salary or 0 }}"
+                            required
+                          />
+                        </div>
+
+                        <div class="form-group">
+                          <label>Joining Date</label>
+                          <input
+                            type="date"
+                            name="joining_date"
+                            value="{{ member.joining_date or '' }}"
+                          />
+                        </div>
+
+                        <button type="submit" class="primary-button">
+                          Update Staff
+                        </button>
+                      </form>
+                    </details>
+
+                    <!-- Delete Staff -->
+                    <form
+                      method="POST"
+                      action="{{ url_for('delete_staff', staff_id=member.id) }}"
+                      onsubmit="
+                        return confirm(
+                          'Are you sure you want to delete this staff record?',
+                        );
+                      "
+                    >
+                      <button type="submit" class="primary-button">
+                        Delete
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                  <td colspan="7">No staff records found.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="dashboard-footer">
+          Hotel Management System | Staff Management | 2026
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
+
+
+

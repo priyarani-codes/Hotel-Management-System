@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Supplier Management | Hotel Management System</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="dashboard-layout">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-icon">H</div>
+          <div>
+            <h2>Grand Hotel</h2>
+            <small>Management System</small>
+          </div>
+        </div>
+
+        <nav class="sidebar-menu">
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('rooms') }}">Room Management</a>
+          <a href="{{ url_for('customers') }}">Customers</a>
+          <a href="{{ url_for('booking') }}">Reservations</a>
+
+          <div class="menu-heading">HOTEL OPERATIONS</div>
+          <a href="{{ url_for('staff') }}">Staff Management</a>
+          <a href="{{ url_for('suppliers') }}" class="active"
+            >Supplier Management</a
+          >
+          <span class="menu-disabled">Restaurant</span>
+          <span class="menu-disabled">Billing & Payments</span>
+          <span class="menu-disabled">Reports</span>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <p>Logged in as</p>
+          <strong>{{ session.get('username') }}</strong>
+          <small>{{ session.get('role') }}</small>
+          <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1>Supplier Management</h1>
+            <p>Manage hotel suppliers and their contact details.</p>
+          </div>
+
+          <div class="admin-profile">
+            <div class="profile-circle">A</div>
+            <div>
+              <strong>{{ session.get('username') }}</strong>
+              <small>{{ session.get('role') }}</small>
+            </div>
+          </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if
+        messages %} {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %} {% endif %} {% endwith %}
+
+        <section class="page-heading">
+          <h2>Supplier Records</h2>
+          <p>Register suppliers who provide goods and services to the hotel.</p>
+        </section>
+
+        <section class="content-card">
+          <h2>Add New Supplier</h2>
+
+          <form
+            method="POST"
+            action="{{ url_for('suppliers') }}"
+            class="data-form"
+          >
+            <div class="form-group">
+              <label>Supplier Name</label>
+              <input
+                type="text"
+                name="name"
+                placeholder="Enter supplier name"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" name="phone" placeholder="Enter phone number" />
+            </div>
+
+            <div class="form-group">
+              <label>Email Address</label>
+              <input
+                type="email"
+                name="email"
+                placeholder="Enter email address"
+              />
+            </div>
+
+            <div class="form-group full-width">
+              <label>Supplier Address</label>
+              <textarea
+                name="address"
+                rows="3"
+                placeholder="Enter supplier address"
+              ></textarea>
+            </div>
+
+            <button type="submit" class="primary-button">+ Add Supplier</button>
+          </form>
+        </section>
+
+        <section class="content-card">
+          <div class="section-title-row">
+            <div>
+              <h2>All Suppliers</h2>
+              <p>Registered supplier information.</p>
+            </div>
+
+            <span class="record-count">
+              Total Suppliers: {{ suppliers|length }}
+            </span>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Supplier ID</th>
+                  <th>Supplier Name</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Address</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for supplier in suppliers %}
+                <tr>
+                  <td>{{ supplier.id }}</td>
+                  <td>{{ supplier.name }}</td>
+                  <td>{{ supplier.phone or '-' }}</td>
+                  <td>{{ supplier.email or '-' }}</td>
+                  <td>{{ supplier.address or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="5">No supplier records found.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="dashboard-footer">
+          Hotel Management System | Supplier Management | 2026
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reservations | Hotel Management System</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="dashboard-layout">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-icon">H</div>
+          <div>
+            <h2>Grand Hotel</h2>
+            <small>Management System</small>
+          </div>
+        </div>
+
+        <nav class="sidebar-menu">
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('rooms') }}">Room Management</a>
+          <a href="{{ url_for('customers') }}">Customers</a>
+          <a href="{{ url_for('booking') }}" class="active">Reservations</a>
+
+          <div class="menu-heading">HOTEL OPERATIONS</div>
+          <span class="menu-disabled">Staff Management</span>
+          <span class="menu-disabled">Supplier Management</span>
+          <span class="menu-disabled">Restaurant</span>
+          <span class="menu-disabled">Billing & Payments</span>
+          <span class="menu-disabled">Reports</span>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <p>Logged in as</p>
+          <strong>{{ session.get('username') }}</strong>
+          <small>{{ session.get('role') }}</small>
+          <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1>Reservation Management</h1>
+            <p>Create and manage hotel room reservations.</p>
+          </div>
+
+          <div class="admin-profile">
+            <div class="profile-circle">A</div>
+            <div>
+              <strong>{{ session.get('username') }}</strong>
+              <small>{{ session.get('role') }}</small>
+            </div>
+          </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if
+        messages %} {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %} {% endif %} {% endwith %}
+
+        <section class="page-heading">
+          <h2>New Room Reservation</h2>
+          <p>Enter customer and stay details to create a booking.</p>
+        </section>
+
+        <!-- New Booking Form -->
+        <section class="content-card">
+          <h2>Create New Booking</h2>
+
+          <form
+            method="POST"
+            action="{{ url_for('booking') }}"
+            class="data-form"
+          >
+            <div class="form-group">
+              <label>Select Customer</label>
+              <select name="customer_id" required>
+                <option value="">Choose Customer</option>
+                {% for customer in customers %}
+                <option value="{{ customer.id }}">
+                  {{ customer.name }} - {{ customer.phone }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Select Room</label>
+              <select name="room_id" required>
+                <option value="">Choose Room</option>
+                {% for room in rooms %}
+                <option value="{{ room.id }}">
+                  Room {{ room.room_number }} - {{ room.room_type }} - ₹{{
+                  "%.2f"|format(room.price) }} / Night
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Check-in Date</label>
+              <input type="date" name="check_in" required />
+            </div>
+
+            <div class="form-group">
+              <label>Check-out Date</label>
+              <input type="date" name="check_out" required />
+            </div>
+
+            <div class="form-group">
+              <label>Number of Guests</label>
+              <input type="number" name="guests" min="1" value="1" required />
+            </div>
+
+            <button type="submit" class="primary-button">
+              + Confirm Reservation
+            </button>
+          </form>
+        </section>
+
+        <!-- Booking Records -->
+        <section class="content-card">
+          <div class="section-title-row">
+            <div>
+              <h2>All Reservations</h2>
+              <p>View all hotel booking records.</p>
+            </div>
+
+            <span class="record-count">
+              Total Bookings: {{ bookings|length }}
+            </span>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Customer</th>
+                  <th>Room Number</th>
+                  <th>Room Type</th>
+                  <th>Check-in</th>
+                  <th>Check-out</th>
+                  <th>Guests</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for booking in bookings %}
+                <tr>
+                  <td>{{ booking.id }}</td>
+                  <td>{{ booking.customer_name }}</td>
+                  <td>{{ booking.room_number }}</td>
+                  <td>{{ booking.room_type }}</td>
+                  <td>{{ booking.check_in }}</td>
+                  <td>{{ booking.check_out }}</td>
+                  <td>{{ booking.guests }}</td>
+                  <td>
+                    <span class="status-badge"> {{ booking.status }} </span>
+                  </td>
+                  <td>
+                    {% if booking.status != 'Cancelled' %}
+                    <form
+                      method="POST"
+                      action="{{ url_for('cancel_booking', booking_id=booking.id) }}"
+                      onsubmit="
+                        return confirm(
+                          'Are you sure you want to cancel this booking?',
+                        );
+                      "
+                    >
+                      <button type="submit" class="cancel-button">
+                        Cancel
+                      </button>
+                    </form>
+                    {% else %}
+                    <span>Cancelled</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="9">No booking records found.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="dashboard-footer">
+          Hotel Management System | Reservation Management | 2026
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

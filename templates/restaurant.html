@@ -1,0 +1,184 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Restaurant & Room Service</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="main-content">
+      <div class="topbar">
+        <h2>Restaurant & Room Service</h2>
+        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+      </div>
+
+      <div class="page-heading">
+        <h1>Food Orders</h1>
+        <p>Place and manage restaurant and room-service orders.</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, message in messages %}
+      <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %} {% endif %} {% endwith %}
+
+      <!-- PLACE NEW FOOD ORDER -->
+
+      <div class="content-card">
+        <h3 class="section-title">Place New Food Order</h3>
+
+        <form method="POST" class="data-form">
+          <div class="form-group">
+            <label>Customer</label>
+
+            <select name="customer_id" required>
+              <option value="">Select Customer</option>
+
+              {% for customer in customers %}
+              <option value="{{ customer.id }}">
+                {{ customer.name }} - {{ customer.phone }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Room Number (Optional)</label>
+
+            <select name="room_id">
+              <option value="">Restaurant / No Room</option>
+
+              {% for room in rooms %}
+              <option value="{{ room.id }}">Room {{ room.room_number }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Food Item</label>
+
+            <input
+              type="text"
+              name="item_name"
+              placeholder="Example: Veg Sandwich"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Quantity</label>
+
+            <input type="number" name="quantity" min="1" value="1" required />
+          </div>
+
+          <div class="form-group">
+            <label>Price per Item (â‚¹)</label>
+
+            <input
+              type="number"
+              name="price"
+              min="0"
+              step="0.01"
+              placeholder="Enter price"
+              required
+            />
+          </div>
+
+          <button type="submit" class="primary-button">Place Food Order</button>
+        </form>
+      </div>
+
+      <!-- ALL FOOD ORDERS -->
+
+      <div class="content-card">
+        <div class="section-title-row">
+          <h3 class="section-title">All Food Orders</h3>
+
+          <span class="record-count"> {{ orders|length }} Orders </span>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Room</th>
+                <th>Food Item</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Total</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Update Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for order in orders %}
+
+              <tr>
+                <td>{{ order.id }}</td>
+
+                <td>{{ order.customer_name or 'N/A' }}</td>
+
+                <td>{{ order.room_number or 'Restaurant' }}</td>
+
+                <td>{{ order.item_name }}</td>
+
+                <td>{{ order.quantity }}</td>
+
+                <td>â‚¹{{ "%.2f"|format(order.price) }}</td>
+
+                <td>â‚¹{{ "%.2f"|format(order.price * order.quantity) }}</td>
+
+                <td>{{ order.order_date }}</td>
+
+                <td>{{ order.status }}</td>
+
+                <!-- UPDATE STATUS -->
+
+                <td>
+                  <form
+                    method="POST"
+                    action="{{ url_for('update_food_order', order_id=order.id) }}"
+                  >
+                    <select name="status" required>
+                      {% for status in ['Pending', 'Preparing', 'Served',
+                      'Cancelled'] %}
+
+                      <option
+                        value="{{ status }}" {% if order.status == status %}selected{% endif %}
+                      >
+                        {{ status }}
+                      </option>
+
+                      {% endfor %}
+                    </select>
+
+                    <button type="submit" class="primary-button">Update</button>
+                  </form>
+                </td>
+              </tr>
+
+              {% else %}
+
+              <tr>
+                <td colspan="10">No food orders have been placed yet.</td>
+              </tr>
+
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+

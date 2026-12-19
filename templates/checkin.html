@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Check-in / Check-out</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="main-content">
+      <div class="page-heading">
+        <h1>Check-in / Check-out Management</h1>
+        <p>Manage guest arrivals and departures.</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% for
+      category, message in messages %}
+      <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %} {% endwith %}
+
+      <div class="content-card">
+        <h2>Booking Records</h2>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Customer</th>
+                <th>Room</th>
+                <th>Check-in Date</th>
+                <th>Check-out Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for booking in bookings %}
+              <tr>
+                <td>{{ booking.id }}</td>
+                <td>{{ booking.customer_name }}</td>
+                <td>{{ booking.room_number }}</td>
+                <td>{{ booking.check_in }}</td>
+                <td>{{ booking.check_out }}</td>
+                <td>{{ booking.status }}</td>
+                <td>
+                  {% if booking.status == 'Confirmed' %}
+                  <form
+                    method="POST"
+                    action="{{ url_for('check_in', booking_id=booking.id) }}"
+                  >
+                    <button type="submit" class="primary-button">
+                      Check In
+                    </button>
+                  </form>
+
+                  {% elif booking.status == 'Checked-in' %}
+                  <form
+                    method="POST"
+                    action="{{ url_for('check_out', booking_id=booking.id) }}"
+                  >
+                    <button type="submit" class="primary-button">
+                      Check Out
+                    </button>
+                  </form>
+
+                  {% else %} No Action {% endif %}
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="7">No booking records found.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </div>
+  </body>
+</html>

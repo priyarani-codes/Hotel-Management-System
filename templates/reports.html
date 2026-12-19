@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hotel Reports</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="main-content">
+      <header class="topbar">
+        <div>
+          <h1>Hotel Reports</h1>
+          <p>Overview of hotel activities and financial records.</p>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% for
+      category, message in messages %}
+      <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %} {% endwith %}
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">▣</div>
+          <p>Total Rooms</p>
+          <h2>{{ total_rooms }}</h2>
+          <small>Registered hotel rooms</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">♙</div>
+          <p>Total Customers</p>
+          <h2>{{ total_customers }}</h2>
+          <small>Registered customers</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">▤</div>
+          <p>Total Bookings</p>
+          <h2>{{ total_bookings }}</h2>
+          <small>Total booking records</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">♧</div>
+          <p>Total Staff</p>
+          <h2>{{ total_staff }}</h2>
+          <small>Registered staff members</small>
+        </div>
+      </section>
+
+      <section class="quick-section">
+        <h2>Financial Overview</h2>
+        <p>Summary of recorded financial transactions.</p>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">₹</div>
+            <p>Paid Revenue</p>
+            <h2>₹{{ "%.2f"|format(revenue) }}</h2>
+            <small>Payments marked as Paid</small>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">↓</div>
+            <p>Purchase Cost</p>
+            <h2>₹{{ "%.2f"|format(purchase_cost) }}</h2>
+            <small>Recorded supplier purchases</small>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">↑</div>
+            <p>Sales Amount</p>
+            <h2>₹{{ "%.2f"|format(sales_amount) }}</h2>
+            <small>Recorded sales transactions</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-card">
+        <h2>Report Information</h2>
+
+        <p>
+          This report displays the records currently stored in the Hotel
+          Management System.
+        </p>
+
+        <p>
+          Paid Revenue represents payments marked as Paid. Purchase Cost
+          represents recorded purchases. Sales Amount represents separately
+          recorded sales.
+        </p>
+
+        <p>
+          These figures are not a complete net-profit calculation. Staff
+          salaries and all hotel operating expenses are not deducted here.
+        </p>
+      </section>
+
+      <p>
+        <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+      </p>
+
+      <footer class="dashboard-footer">
+        Hotel Management System | Reports | 2026
+      </footer>
+    </div>
+  </body>
+</html>
