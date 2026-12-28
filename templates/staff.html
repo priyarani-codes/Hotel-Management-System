@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -24,12 +24,31 @@
 
         <nav class="sidebar-menu">
           <a href="{{ url_for('dashboard') }}">Dashboard</a>
-          <a href="{{ url_for('rooms') }}">Room Management</a>
-          <a href="{{ url_for('customers') }}">Customers</a>
-          <a href="{{ url_for('booking') }}">Reservations</a>
+          {# RBAC protected: rooms #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('rooms') }}">Room Management</a>
+{% endif %}
+          {# RBAC protected: customers #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('customers') }}">Customers</a>
+{% endif %}
+          {# RBAC protected: booking #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('booking') }}">Reservations</a>
+{% endif %}
 
           <div class="menu-heading">HOTEL OPERATIONS</div>
-          <a href="{{ url_for('staff') }}" class="active">Staff Management</a>
+
+          {# RBAC protected: staff #}
+{% if session.get('role') in ['Manager'] %}
+<a href="{{ url_for('staff') }}" class="active"> Staff Management </a>
+{% endif %}
+
+          {# RBAC protected: staff_tasks #}
+{% if session.get('role') in ['Manager', 'Staff'] %}
+<a href="{{ url_for('staff_tasks') }}"> Staff Task Management </a>
+{% endif %}
+
           <span class="menu-disabled">Supplier Management</span>
           <span class="menu-disabled">Restaurant</span>
           <span class="menu-disabled">Billing & Payments</span>
@@ -138,15 +157,12 @@
             <div class="form-group">
               <label>Job Position</label>
               <select name="position" required>
-                <option value="">Select Position</option>
-                <option value="Manager">Manager</option>
-                <option value="Receptionist">Receptionist</option>
-                <option value="Chef">Chef</option>
-                <option value="Housekeeping">Housekeeping</option>
-                <option value="Waiter">Waiter</option>
-                <option value="Security">Security</option>
-                <option value="Other">Other</option>
-              </select>
+    {% for position in ['Manager', 'Receptionist', 'Chef', 'Housekeeping', 'Waiter', 'Security', 'Other'] %}
+        <option value="{{ position }}">
+            {{ position }}
+        </option>
+    {% endfor %}
+</select>
             </div>
 
             <div class="form-group">
@@ -191,27 +207,23 @@
               <label>Filter by Position</label>
 
               <select name="position">
-                <option value="">All Positions</option>
-
-                {% for position in [ 'Manager', 'Receptionist', 'Chef',
-                'Housekeeping', 'Waiter', 'Security', 'Other' ] %}
-                <option
-                  value="{{ position }}"
-                  {% if position_filter == position %}selected{%
-                  endif
-                  %}
-                >
-                  {{ position }}
-                </option>
-                {% endfor %}
-              </select>
+    <option value="">All Positions</option>
+    {% for position in ['Manager', 'Receptionist', 'Chef', 'Housekeeping', 'Waiter', 'Security', 'Other'] %}
+        <option value="{{ position }}" {% if position_filter == position %}selected="selected"{% endif %}>
+            {{ position }}
+        </option>
+    {% endfor %}
+</select>
             </div>
 
             <button type="submit" class="primary-button">Search Staff</button>
 
-            <a href="{{ url_for('staff') }}" class="primary-button">
+            {# RBAC protected: staff #}
+{% if session.get('role') in ['Manager'] %}
+<a href="{{ url_for('staff') }}" class="primary-button">
               Clear Filter
             </a>
+{% endif %}
           </form>
         </section>
 
@@ -288,7 +300,9 @@
                             'Other' ] %}
                             <option
                               value="{{ position }}"
-                              {% if member.position == position %}selected{% endif %}
+                              {% if member.position == position %}selected{%
+                              endif
+                              %}
                             >
                               {{ position }}
                             </option>
@@ -355,8 +369,12 @@
         </footer>
       </main>
     </div>
-  </body>
+  {% if session.get('role') in ['Manager', 'Receptionist', 'Accountant', 'Staff'] %}
+<a href="{{ url_for('ai_assistant') }}"
+   style="position:fixed; bottom:22px; right:22px; z-index:9999; background:#142b4a; color:white; font-weight:700; padding:12px 18px; border-radius:9px; text-decoration:none; border:1px solid #9aafc8; box-shadow:0 3px 10px rgba(0,0,0,0.2);">
+   🤖 AI Hotel Assistant
+</a>
+{% endif %}
+</body>
 </html>
-
-
 

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Task Management | Hotel Management System</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="dashboard-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-icon">H</div>
+          <div>
+            <h2>Grand Hotel</h2>
+            <small>Management System</small>
+          </div>
+        </div>
+
+        <nav class="sidebar-menu">
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          {# RBAC protected: rooms #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('rooms') }}">Room Management</a>
+{% endif %}
+          {# RBAC protected: customers #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('customers') }}">Customers</a>
+{% endif %}
+          {# RBAC protected: booking #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('booking') }}">Reservations</a>
+{% endif %}
+
+          <div class="menu-heading">HOTEL OPERATIONS</div>
+          {# RBAC protected: staff #}
+{% if session.get('role') in ['Manager'] %}
+<a href="{{ url_for('staff') }}">Staff Management</a>
+{% endif %}
+          {# RBAC protected: staff_tasks #}
+{% if session.get('role') in ['Manager', 'Staff'] %}
+<a href="{{ url_for('staff_tasks') }}" class="active">
+            Staff Task Management
+          </a>
+{% endif %}
+          {# RBAC protected: suppliers #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a href="{{ url_for('suppliers') }}">Supplier Management</a>
+{% endif %}
+        </nav>
+
+        <div class="sidebar-bottom">
+          <p>Logged in as</p>
+          <strong>{{ session.get('username') }}</strong>
+          <small>{{ session.get('role') }}</small>
+          <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1>Staff Task Management</h1>
+            <p>Assign tasks and monitor employee workload.</p>
+          </div>
+
+          <div class="admin-profile">
+            <div class="profile-circle">A</div>
+            <div>
+              <strong>{{ session.get('username') }}</strong>
+              <small>{{ session.get('role') }}</small>
+            </div>
+          </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if
+        messages %} {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %} {% endif %} {% endwith %}
+
+        <section class="page-heading">
+          <h2>Task Management Overview</h2>
+          <p>Manage employee assignments and task records.</p>
+        </section>
+
+        {% if session.get('role') == 'Manager' %}
+        <!-- Assign Task -->
+        <section class="content-card">
+          <h2>Assign New Task</h2>
+
+          {% if staff %}
+          <form
+            method="POST"
+            action="{{ url_for('staff_tasks') }}"
+            class="data-form"
+          >
+            <div class="form-group">
+              <label>Select Employee</label>
+              <select name="staff_id" required>
+                <option value="">Select Staff Member</option>
+
+                {% for member in staff %}
+                <option value="{{ member.id }}">
+                  {{ member.name }} - {{ member.position }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Task Title</label>
+              <input
+                type="text"
+                name="task_title"
+                placeholder="Enter task title"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Task Description</label>
+              <textarea
+                name="description"
+                placeholder="Enter task description"
+                rows="4"
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Due Date</label>
+              <input type="date" name="due_date" />
+            </div>
+
+            <button type="submit" class="primary-button">+ Assign Task</button>
+          </form>
+          {% else %}
+          <p>
+            No staff members available. Please add staff members in Staff
+            Management before assigning tasks.
+          </p>
+          {# RBAC protected: staff #}
+{% if session.get('role') in ['Manager'] %}
+<a href="{{ url_for('staff') }}" class="primary-button">
+            Go to Staff Management
+          </a>
+{% endif %}
+          {% endif %}
+        </section>
+
+        {% endif %}
+
+        <!-- All Tasks -->
+        <section class="content-card">
+          <div class="section-title-row">
+            <div>
+              {% if session.get('role') == 'Manager' %}
+                  <h2>All Assigned Tasks</h2>
+                  {% else %}
+                  <h2>My Assigned Tasks</h2>
+                  {% endif %}
+              {% if session.get('role') == 'Manager' %}
+                  <p>Employee task records and workload.</p>
+                  {% else %}
+                  <p>Tasks assigned to you.</p>
+                  {% endif %}
+            </div>
+
+            <span class="record-count"> Total Tasks: {{ tasks|length }} </span>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Task ID</th>
+                  <th>Employee</th>
+                  <th>Position</th>
+                  <th>Task Title</th>
+                  <th>Description</th>
+                  <th>Assigned Date</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for task in tasks %}
+                <tr>
+                  <td>{{ task.id }}</td>
+                  <td>{{ task.staff_name }}</td>
+                  <td>{{ task.staff_position }}</td>
+                  <td>{{ task.task_title }}</td>
+                  <td>{{ task.description or '-' }}</td>
+                  <td>{{ task.assigned_date or '-' }}</td>
+                  <td>{{ task.due_date or '-' }}</td>
+                  <td>
+                    <form method="POST" action="{{ url_for('staff_tasks') }}">
+                      <input
+                        type="hidden"
+                        name="action"
+                        value="update_status"
+                      />
+                      <input
+                        type="hidden"
+                        name="task_id"
+                        value="{{ task.id }}"
+                      />
+
+                      <select name="status">
+    <option value="Pending" {% if task.status == 'Pending' %}selected{% endif %}>
+        Pending
+    </option>
+
+    <option value="In Progress" {% if task.status == 'In Progress' %}selected{% endif %}>
+        In Progress
+    </option>
+
+    <option value="Completed" {% if task.status == 'Completed' %}selected{% endif %}>
+        Completed
+    </option>
+</select>
+
+                      <button type="submit">Update</button>
+                    </form>
+                  </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                  <td colspan="8">No tasks assigned yet.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="dashboard-footer">
+          Hotel Management System | Staff Task Management | 2026
+        </footer>
+      </main>
+    </div>
+  {% if session.get('role') in ['Manager', 'Receptionist', 'Accountant', 'Staff'] %}
+<a href="{{ url_for('ai_assistant') }}"
+   style="position:fixed; bottom:22px; right:22px; z-index:9999; background:#142b4a; color:white; font-weight:700; padding:12px 18px; border-radius:9px; text-decoration:none; border:1px solid #9aafc8; box-shadow:0 3px 10px rgba(0,0,0,0.2);">
+   🤖 AI Hotel Assistant
+</a>
+{% endif %}
+</body>
+</html>

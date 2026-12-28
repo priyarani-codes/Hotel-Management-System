@@ -1,81 +1,147 @@
-# 🏨 Hotel Management System
+﻿# Hotel Management System
 
-A Full-Stack Hotel Management System developed using Python Flask, SQLite, HTML, CSS, and JavaScript.
+A Full-Stack Hotel Management System developed using Python Flask, SQLite, HTML, CSS, JavaScript, and AI integration.
 
-## 📌 Project Overview
+## Project Overview
 
-This application helps manage daily hotel operations through a centralized dashboard, including rooms, customers, bookings, staff, restaurant orders, billing, and reports.
+This application manages daily hotel operations through a centralized system with role-based access control, staff task management, billing, reports, and AI-powered hotel intelligence.
 
-## ✨ Features
+## Features
 
-- Admin Login
-- Dashboard
+- User Authentication and Role-Based Access Control (RBAC)
+- Manager Dashboard
 - Room Management
 - Customer Management
 - Booking Management
-- Check-in & Check-out
-- Staff Management (Add, Edit, Delete, Search, Filter)
-- Restaurant & Order Management
+- Check-in and Check-out
+- Staff Management
+- Staff Task Assignment and Tracking
+- Restaurant and Food Order Management
 - Supplier Management
-- Sales & Purchases
-- Billing Management
-- Reports
+- Sales and Purchase Management
+- Billing and Payment Management
+- Reports and Data Visualization
+- Excel and PDF Report Downloads
+- AI Hotel Assistant
+- AI Business Insights and Operational Intelligence
 
-## 🛠️ Technologies Used
+## Role-Based Access Control
 
-| Technology   | Purpose              |
-| ------------ | -------------------- |
-| Python       | Backend              |
-| Flask        | Web Framework        |
-| SQLite       | Database             |
-| HTML5        | Page Structure       |
-| CSS3         | Styling              |
-| JavaScript   | Frontend Interaction |
-| Jinja2       | Dynamic Templates    |
-| Git & GitHub | Version Control      |
+The application supports four user roles. Each user must log in using their own account.
 
-## 📁 Project Structure
+| Role | Accessible Modules |
+|---|---|
+| Manager | All modules, dashboard, user management, staff management, and all staff tasks |
+| Receptionist | Rooms, customers, bookings, check-in/check-out, and restaurant |
+| Accountant | Suppliers, sales, purchases, billing, payments, and reports |
+| Staff | Staff Tasks page and tasks assigned to their linked employee account |
+
+### Manager
+
+- Has access to all hotel management modules.
+- Can create and manage user accounts.
+- Can add, edit, and delete staff members.
+- Can assign tasks to staff members.
+- Can view and manage all assigned staff tasks.
+- Can access AI Assistant and hotel reports.
+
+### Receptionist
+
+- Can manage rooms and customers.
+- Can manage bookings and cancellations.
+- Can perform check-in and check-out operations.
+- Can manage restaurant orders.
+- Cannot access Manager-only or Accountant-only modules.
+
+### Accountant
+
+- Can manage suppliers.
+- Can access sales and purchase operations.
+- Can manage billing and payments.
+- Can view and download reports.
+- Cannot access Receptionist-only or Staff-only modules.
+
+### Staff
+
+- Can access the Staff Tasks page.
+- Can view only tasks assigned to their linked employee account.
+- Can update the status of their own assigned tasks.
+- Cannot assign tasks to other employees.
+- Cannot manage staff members or access other departments.
+
+## Demo Accounts
+
+The local demo database is configured with four role-based accounts.
+
+| Role | Username | Linked Employee |
+|---|---|---|
+| Manager | `admin` | - |
+| Receptionist | `receptionist` | - |
+| Accountant | `accountant` | - |
+| Staff | `staff` | Rahul Sharma |
+
+The Staff login is linked to Rahul Sharma's employee record. Staff users can access their own assigned tasks.
+
+### Demo Login Passwords
+
+Demo passwords are configured locally and are not published in this README. Change demo passwords before public deployment. Never commit passwords, secret keys, or private database files to GitHub.
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend Programming |
+| Flask | Web Framework |
+| SQLite | Database |
+| HTML5 | Page Structure |
+| CSS3 | Styling |
+| JavaScript | Frontend Interaction |
+| Bootstrap | Responsive UI |
+| Jinja2 | Dynamic Templates |
+| AI Integration | Hotel Intelligence |
+| Git & GitHub | Version Control |
+
+## Project Structure
 
 ```text
 Hotel-Management-System/
-│
-├── app.py
-├── requirements.txt
-├── .gitignore
-├── database/
-│   └── db.py
-├── static/
-│   ├── css/
-│   │   └── style.css
-│   └── js/
-│       └── script.js
-└── templates/
-    ├── billing.html
-    ├── booking.html
-    ├── checkin.html
-    ├── customers.html
-    ├── dashboard.html
-    ├── login.html
-    ├── reports.html
-    ├── restaurant.html
-    ├── rooms.html
-    ├── sales.html
-    ├── staff.html
-    └── suppliers.html
+|
+|-- app.py
+|-- requirements.txt
+|-- .gitignore
+|-- database/
+|   |-- db.py
+|-- static/
+|   |-- css/
+|   |   |-- style.css
+|   |-- js/
+|       |-- script.js
+|-- templates/
+|   |-- billing.html
+|   |-- booking.html
+|   |-- checkin.html
+|   |-- customers.html
+|   |-- dashboard.html
+|   |-- login.html
+|   |-- reports.html
+|   |-- restaurant.html
+|   |-- rooms.html
+|   |-- sales.html
+|   |-- staff.html
+|   |-- staff_tasks.html
+|   |-- suppliers.html
+|   |-- manage_users.html
 ```
 
-## ⚙️ Installation & Setup
+## Installation and Setup
 
 ### Requirements
 
-- Python installed
+- Python 3
 - Visual Studio Code (recommended)
 - PowerShell terminal
-- Git (for cloning the repository)
+- Git
 
 ### Step 1: Clone the Repository
-
-Open PowerShell or VS Code Terminal and run:
 
 ```powershell
 git clone https://github.com/priyarani-codes/Hotel-Management-System.git
@@ -87,15 +153,13 @@ git clone https://github.com/priyarani-codes/Hotel-Management-System.git
 cd Hotel-Management-System
 ```
 
-### Step 3: Create Virtual Environment
+### Step 3: Create a Virtual Environment
 
 ```powershell
 python -m venv .venv
 ```
 
-### Step 4: Activate Virtual Environment
-
-Run this command in Windows PowerShell:
+### Step 4: Activate the Virtual Environment
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -115,55 +179,61 @@ python app.py
 
 ### Step 7: Open in Browser
 
-After starting the application, open your browser and visit:
+Visit:
 
 ```text
 http://127.0.0.1:5000
 ```
 
-## ▶️ How to Run the Project Again
+## How to Run the Project Again
 
-If the project is already installed, you do not need to repeat the installation steps.
+If the project is already installed:
 
-1. Open the `Hotel-Management-System` folder in VS Code.
-2. Open the integrated terminal using `Ctrl + `` (backtick).
-3. Make sure the terminal is set to PowerShell.
-4. Activate the virtual environment:
+1. Open the project folder in VS Code.
+2. Open the PowerShell terminal.
+3. Activate the virtual environment:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-5. Start the application:
+4. Start the application:
 
 ```powershell
 python app.py
 ```
 
-6. Open `http://127.0.0.1:5000` in your browser.
+5. Open `http://127.0.0.1:5000` in your browser.
 
-**Important:** Keep the terminal running while using the application. To stop the Flask server, press `Ctrl + C` in the terminal.
+Keep the terminal running while using the application. Press `Ctrl + C` to stop the Flask server.
 
-## 🗄️ Database
+## Database
 
-The project uses SQLite to store hotel management records. The database is initialized through the application's database module.
+The project uses SQLite to store hotel management records.
 
-The local database file is not included in this GitHub repository.
+The database is initialized through the application's database module. The local database file is not included in this GitHub repository.
 
-## 🚀 Future Enhancements
+## Security
 
-- AI-powered Hotel Assistant
-- AI Business Insights
-- Advanced Dashboard Analytics
+- Login is required to access protected modules.
+- Role-based permissions restrict access to unauthorized pages and actions.
+- Staff accounts are linked to individual employee records.
+- Staff members can access only their own assigned tasks.
+- Manager-only operations are protected.
+- Passwords and secret keys must remain private.
+
+## Future Enhancements
+
 - MySQL Database Integration
 - Online Booking Functionality
 - Cloud Deployment
+- Additional AI-Powered Hotel Automation
 
-## 🎯 Project Objective
+## Project Objective
 
-To develop a practical hotel management application demonstrating full-stack development, Python programming, database management, and frontend development.
+To develop a practical Full-Stack Hotel Management System demonstrating Python programming, web development, database management, authentication, role-based authorization, and AI integration.
 
-## 👩‍💻 Developer
+## Developer
 
 **Full-Stack Development Project**
 

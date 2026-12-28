@@ -166,6 +166,19 @@ def init_db():
                VALUES (?, ?, ?, ?, ?)""",
             sample_rooms
         )
-
+    # Staff Task Management Table
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS staff_tasks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            staff_id INTEGER NOT NULL,
+            task_title TEXT NOT NULL,
+            description TEXT,
+            assigned_date TEXT DEFAULT CURRENT_DATE,
+            due_date TEXT,
+            status TEXT DEFAULT 'Pending',
+            completed_at TEXT,
+            FOREIGN KEY (staff_id) REFERENCES staff(id)
+        )
+    """)
     connection.commit()
     connection.close()

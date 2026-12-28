@@ -21,16 +21,46 @@
 
         <nav class="sidebar-nav">
           <a href="{{ url_for('dashboard') }}">Dashboard</a>
-          <a href="{{ url_for('rooms') }}">Rooms</a>
-          <a href="{{ url_for('customers') }}">Customers</a>
-          <a href="{{ url_for('booking') }}">Reservations</a>
-          <a href="{{ url_for('checkin') }}">Check-in / Check-out</a>
-          <a href="{{ url_for('staff') }}">Staff</a>
-          <a href="{{ url_for('suppliers') }}">Suppliers</a>
-          <a href="{{ url_for('restaurant') }}">Restaurant</a>
-          <a class="active" href="{{ url_for('sales') }}">Sales / Purchases</a>
-          <a href="{{ url_for('billing') }}">Billing / Payments</a>
-          <a href="{{ url_for('reports') }}">Reports</a>
+          {# RBAC protected: rooms #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('rooms') }}">Rooms</a>
+{% endif %}
+          {# RBAC protected: customers #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('customers') }}">Customers</a>
+{% endif %}
+          {# RBAC protected: booking #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('booking') }}">Reservations</a>
+{% endif %}
+          {# RBAC protected: checkin #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('checkin') }}">Check-in / Check-out</a>
+{% endif %}
+          {# RBAC protected: staff #}
+{% if session.get('role') in ['Manager'] %}
+<a href="{{ url_for('staff') }}">Staff</a>
+{% endif %}
+          {# RBAC protected: suppliers #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a href="{{ url_for('suppliers') }}">Suppliers</a>
+{% endif %}
+          {# RBAC protected: restaurant #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('restaurant') }}">Restaurant</a>
+{% endif %}
+          {# RBAC protected: sales #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a class="active" href="{{ url_for('sales') }}">Sales / Purchases</a>
+{% endif %}
+          {# RBAC protected: billing #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a href="{{ url_for('billing') }}">Billing / Payments</a>
+{% endif %}
+          {# RBAC protected: reports #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a href="{{ url_for('reports') }}">Reports</a>
+{% endif %}
           <a href="{{ url_for('logout') }}">Logout</a>
         </nav>
       </aside>
@@ -209,5 +239,11 @@
         </section>
       </main>
     </div>
-  </body>
+  {% if session.get('role') in ['Manager', 'Receptionist', 'Accountant', 'Staff'] %}
+<a href="{{ url_for('ai_assistant') }}"
+   style="position:fixed; bottom:22px; right:22px; z-index:9999; background:#142b4a; color:white; font-weight:700; padding:12px 18px; border-radius:9px; text-decoration:none; border:1px solid #9aafc8; box-shadow:0 3px 10px rgba(0,0,0,0.2);">
+   🤖 AI Hotel Assistant
+</a>
+{% endif %}
+</body>
 </html>

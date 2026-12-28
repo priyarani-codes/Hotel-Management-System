@@ -13,7 +13,13 @@
     <div class="main-content">
       <div class="topbar">
         <h2>Billing & Payment Management</h2>
-        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+          <a href="{{ url_for('logout') }}"
+             style="background:#b91c1c; color:white; padding:9px 16px; border-radius:6px; text-decoration:none; font-weight:600;">
+            Logout
+          </a>
+        </div>
       </div>
 
       <div class="page-heading">
@@ -213,5 +219,11 @@
         </div>
       </div>
     </div>
-  </body>
+  {% if session.get('role') in ['Manager', 'Receptionist', 'Accountant', 'Staff'] %}
+<a href="{{ url_for('ai_assistant') }}"
+   style="position:fixed; bottom:22px; right:22px; z-index:9999; background:#142b4a; color:white; font-weight:700; padding:12px 18px; border-radius:9px; text-decoration:none; border:1px solid #9aafc8; box-shadow:0 3px 10px rgba(0,0,0,0.2);">
+   🤖 AI Hotel Assistant
+</a>
+{% endif %}
+</body>
 </html>

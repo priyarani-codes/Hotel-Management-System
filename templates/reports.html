@@ -9,6 +9,7 @@
       rel="stylesheet"
       href="{{ url_for('static', filename='css/style.css') }}"
     />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>
 
   <body>
@@ -20,6 +21,21 @@
         </div>
       </header>
 
+      <div style="display:flex; justify-content:flex-end; align-items:center; gap:15px; padding:12px 20px; background:#ffffff; border-radius:10px; margin-bottom:20px;">
+        <span>
+          Logged in as: <strong>{{ session.get('username') }}</strong>
+          ({{ session.get('role') }})
+        </span>
+        <a href="{{ url_for('logout') }}"
+           style="background:#b91c1c; color:white; padding:9px 16px; border-radius:6px; text-decoration:none; font-weight:600;">
+          Logout
+        </a>
+      </div>
+
+      <div style="display:flex; gap:15px; margin-bottom:20px;">
+        <a href="{{ url_for('ai_assistant') }}" style="color:#142b4a; font-weight:700; background:#e5edf7; padding:10px 16px; border-radius:7px; text-decoration:none; border:1px solid #9aafc8;">AI Hotel Assistant</a>
+        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+      </div>
       {% with messages = get_flashed_messages(with_categories=true) %} {% for
       category, message in messages %}
       <div class="alert {{ category }}">{{ message }}</div>
@@ -27,28 +43,28 @@
 
       <section class="stats-grid">
         <div class="stat-card">
-          <div class="stat-icon">▣</div>
+          <div class="stat-icon">ROOM</div>
           <p>Total Rooms</p>
           <h2>{{ total_rooms }}</h2>
           <small>Registered hotel rooms</small>
         </div>
 
         <div class="stat-card">
-          <div class="stat-icon">♙</div>
+          <div class="stat-icon">USER</div>
           <p>Total Customers</p>
           <h2>{{ total_customers }}</h2>
           <small>Registered customers</small>
         </div>
 
         <div class="stat-card">
-          <div class="stat-icon">▤</div>
+          <div class="stat-icon">BOOK</div>
           <p>Total Bookings</p>
           <h2>{{ total_bookings }}</h2>
           <small>Total booking records</small>
         </div>
 
         <div class="stat-card">
-          <div class="stat-icon">♧</div>
+          <div class="stat-icon">STAFF</div>
           <p>Total Staff</p>
           <h2>{{ total_staff }}</h2>
           <small>Registered staff members</small>
@@ -61,24 +77,147 @@
 
         <div class="stats-grid">
           <div class="stat-card">
-            <div class="stat-icon">₹</div>
+            <div class="stat-icon">Rs.</div>
             <p>Paid Revenue</p>
-            <h2>₹{{ "%.2f"|format(revenue) }}</h2>
+            <h2>Rs. {{ "%.2f"|format(revenue) }}</h2>
             <small>Payments marked as Paid</small>
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon">↓</div>
+            <div class="stat-icon">DOWN</div>
             <p>Purchase Cost</p>
-            <h2>₹{{ "%.2f"|format(purchase_cost) }}</h2>
+            <h2>Rs. {{ "%.2f"|format(purchase_cost) }}</h2>
             <small>Recorded supplier purchases</small>
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon">↑</div>
+            <div class="stat-icon">UP</div>
             <p>Sales Amount</p>
-            <h2>₹{{ "%.2f"|format(sales_amount) }}</h2>
+            <h2>Rs. {{ "%.2f"|format(sales_amount) }}</h2>
             <small>Recorded sales transactions</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-card">
+        <section class="content-card">
+          <h2>Room Status Analytics</h2>
+          <p>Overview of available and occupied hotel rooms.</p>
+
+          <div style="max-width: 500px; margin: 20px auto">
+            <canvas id="roomStatusChart"></canvas>
+          </div>
+        </section>
+        <section class="content-card">
+          <h2>Booking Status Analytics</h2>
+          <p>Overview of hotel booking statuses.</p>
+
+          <div style="max-width: 500px; margin: 20px auto">
+            <canvas id="bookingStatusChart"></canvas>
+          </div>
+        </section>
+      </section>
+      <section class="content-card">
+        <h2>Sales Revenue Analytics</h2>
+        <p>Daily sales revenue overview.</p>
+
+        <div style="max-width: 650px; margin: 20px auto">
+          <canvas id="salesRevenueChart"></canvas>
+        </div>
+      </section>
+      <section class="content-card">
+
+      <section class="content-card">
+        <h2>Purchase Expense Analytics</h2>
+        <p>Daily purchase expenses overview.</p>
+
+        <div style="max-width: 650px; margin: 20px auto;">
+          <canvas id="purchaseExpenseChart"></canvas>
+        </div>
+      </section>
+
+      <section class="content-card">
+        <h2>Financial Comparison Analytics</h2>
+        <p>Comparison of total sales revenue and purchase expenses.</p>
+
+        <div style="max-width: 650px; margin: 20px auto;">
+          <canvas id="financialComparisonChart"></canvas>
+        </div>
+      </section>
+
+      <section class="content-card">
+        <h2>Payment Status Analytics</h2>
+        <p>Overview of paid and pending payments.</p>
+
+        <div style="max-width: 500px; margin: 20px auto;">
+          <canvas id="paymentStatusChart"></canvas>
+        </div>
+      </section>
+
+      <section class="content-card">
+        <h2>Food Order Status Analytics</h2>
+        <p>Overview of restaurant food order statuses.</p>
+
+        <div style="max-width: 500px; margin: 20px auto;">
+          <canvas id="foodOrderStatusChart"></canvas>
+        </div>
+      </section>
+      <h2>Download Automated Reports</h2>
+        <p>Download your hotel reports in PDF or Excel format.</p>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Daily Report</h3>
+            <p>Today's hotel performance.</p>
+            {# RBAC protected: download_report_pdf #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a href="{{ url_for('download_report_pdf', type='daily') }}">
+              Download PDF
+            </a>
+{% endif %}
+            <br /><br />
+            {# RBAC protected: download_report_excel #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a href="{{ url_for('download_report_excel', type='daily') }}">
+              Download Excel
+            </a>
+{% endif %}
+          </div>
+
+          <div class="stat-card">
+            <h3>Weekly Report</h3>
+            <p>Last 7 days performance.</p>
+            {# RBAC protected: download_report_pdf #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a href="{{ url_for('download_report_pdf', type='weekly') }}">
+              Download PDF
+            </a>
+{% endif %}
+            <br /><br />
+            {# RBAC protected: download_report_excel #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a href="{{ url_for('download_report_excel', type='weekly') }}">
+              Download Excel
+            </a>
+{% endif %}
+          </div>
+
+          <div class="stat-card">
+            <h3>Monthly Report</h3>
+            <p>Current month's performance.</p>
+            {# RBAC protected: download_report_pdf #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a href="{{ url_for('download_report_pdf', type='monthly') }}">
+              Download PDF
+            </a>
+{% endif %}
+            <br /><br />
+            {# RBAC protected: download_report_excel #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a href="{{ url_for('download_report_excel', type='monthly') }}">
+              Download Excel
+            </a>
+{% endif %}
           </div>
         </div>
       </section>
@@ -111,5 +250,228 @@
         Hotel Management System | Reports | 2026
       </footer>
     </div>
+    <script>
+        const roomLabels = {{ room_status_labels | tojson }};
+        const roomValues = {{ room_status_values | tojson }};
+
+        const roomChart = document.getElementById("roomStatusChart");
+
+        new Chart(roomChart, {
+            type: "doughnut",
+            data: {
+                labels: roomLabels,
+                datasets: [{
+                    label: "Number of Rooms",
+                    data: roomValues,
+                    backgroundColor: [
+                        "#22c55e",
+                        "#3b82f6",
+                        "#f59e0b",
+                        "#ef4444"
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+                    title: {
+                        display: true,
+                        text: "Hotel Room Status"
+                    }
+                }
+            }
+        });
+
+      const bookingLabels = {{ booking_status_labels | tojson }};
+      const bookingValues = {{ booking_status_values | tojson }};
+
+      const bookingChart = document.getElementById("bookingStatusChart");
+
+      const hasBookingData = bookingValues.length > 0 &&
+          bookingValues.reduce((total, value) => total + value, 0) > 0;
+
+      new Chart(bookingChart, {
+          type: "pie",
+          data: {
+              labels: hasBookingData ? bookingLabels : ["No Bookings Yet"],
+              datasets: [{
+                  label: "Number of Bookings",
+                  data: hasBookingData ? bookingValues : [1],
+                  backgroundColor: hasBookingData
+                      ? ["#22c55e", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6"]
+                      : ["#9ca3af"],
+                  borderWidth: 2
+              }]
+          },
+          options: {
+              responsive: true,
+              plugins: {
+                  legend: { position: "bottom" },
+                  title: {
+                      display: true,
+                      text: "Hotel Booking Status"
+                  }
+              }
+          }
+      });
+
+      const salesLabels = {{ sales_revenue_labels | tojson }};
+      const salesValues = {{ sales_revenue_values | tojson }};
+      const salesChart = document.getElementById("salesRevenueChart");
+
+      const hasSalesData = salesValues.length > 0;
+
+      new Chart(salesChart, {
+          type: "bar",
+          data: {
+              labels: hasSalesData ? salesLabels : ["No Sales Yet"],
+              datasets: [{
+                  label: "Sales Revenue (?)",
+                  data: hasSalesData ? salesValues : [0],
+                  backgroundColor: "#3b82f6",
+                  borderWidth: 1
+              }]
+          },
+          options: {
+              responsive: true,
+              plugins: {
+                  legend: { display: true },
+                  title: {
+                      display: true,
+                      text: "Daily Sales Revenue"
+                  }
+              },
+              scales: {
+                  y: { beginAtZero: true }
+              }
+          }
+      });
+
+      const purchaseLabels = {{ purchase_expense_labels | tojson }};
+      const purchaseValues = {{ purchase_expense_values | tojson }};
+      const purchaseChart = document.getElementById("purchaseExpenseChart");
+
+      const hasPurchaseData = purchaseValues.length > 0;
+
+      new Chart(purchaseChart, {
+          type: "bar",
+          data: {
+              labels: hasPurchaseData ? purchaseLabels : ["No Purchases Yet"],
+              datasets: [{
+                  label: "Purchase Expense (?)",
+                  data: hasPurchaseData ? purchaseValues : [0],
+                  backgroundColor: "#f59e0b",
+                  borderWidth: 1
+              }]
+          },
+          options: {
+              responsive: true,
+              plugins: {
+                  legend: { display: true },
+                  title: {
+                      display: true,
+                      text: "Daily Purchase Expenses"
+                  }
+              },
+              scales: {
+                  y: { beginAtZero: true }
+              }
+          }
+      });
+
+      const financialChart = document.getElementById("financialComparisonChart");
+
+      new Chart(financialChart, {
+          type: "bar",
+          data: {
+              labels: ["Sales Revenue", "Purchase Expenses"],
+              datasets: [{
+                  label: "Amount (?)",
+                  data: [{{ sales_amount | tojson }}, {{ purchase_cost | tojson }}],
+                  backgroundColor: ["#22c55e", "#f59e0b"],
+                  borderWidth: 1
+              }]
+          },
+          options: {
+              responsive: true,
+              plugins: {
+                  legend: { display: false },
+                  title: {
+                      display: true,
+                      text: "Sales vs Purchase Expenses"
+                  }
+              },
+              scales: {
+                  y: { beginAtZero: true }
+              }
+          }
+      });
+
+      const paymentLabels = {{ payment_status_labels | tojson }};
+      const paymentValues = {{ payment_status_values | tojson }};
+      const paymentChart = document.getElementById("paymentStatusChart");
+
+      const hasPaymentData = paymentValues.length > 0;
+
+      new Chart(paymentChart, {
+          type: "doughnut",
+          data: {
+              labels: hasPaymentData ? paymentLabels : ["No Payment Records Yet"],
+              datasets: [{
+                  label: "Payment Records",
+                  data: hasPaymentData ? paymentValues : [1],
+                  backgroundColor: hasPaymentData
+                      ? ["#22c55e", "#f59e0b", "#ef4444"]
+                      : ["#9ca3af"],
+                  borderWidth: 2
+              }]
+          },
+          options: {
+              responsive: true,
+              plugins: {
+                  legend: { position: "bottom" },
+                  title: {
+                      display: true,
+                      text: "Payment Status Distribution"
+                  }
+              }
+          }
+      });
+
+      const foodLabels = {{ food_order_status_labels | tojson }};
+      const foodValues = {{ food_order_status_values | tojson }};
+      const foodChart = document.getElementById("foodOrderStatusChart");
+
+      const hasFoodData = foodValues.length > 0;
+
+      new Chart(foodChart, {
+          type: "doughnut",
+          data: {
+              labels: hasFoodData ? foodLabels : ["No Food Orders Yet"],
+              datasets: [{
+                  label: "Food Orders",
+                  data: hasFoodData ? foodValues : [1],
+                  backgroundColor: hasFoodData
+                      ? ["#f59e0b", "#3b82f6", "#22c55e", "#ef4444", "#8b5cf6"]
+                      : ["#9ca3af"],
+                  borderWidth: 2
+              }]
+          },
+          options: {
+              responsive: true,
+              plugins: {
+                  legend: { position: "bottom" },
+                  title: {
+                      display: true,
+                      text: "Food Order Status Distribution"
+                  }
+              }
+          }
+      });
+    </script>
   </body>
 </html>

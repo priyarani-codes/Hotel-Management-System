@@ -26,27 +26,67 @@
         <nav class="sidebar-menu">
           <a href="{{ url_for('dashboard') }}" class="active"> Dashboard </a>
 
-          <a href="{{ url_for('rooms') }}"> Room Management </a>
+          {# RBAC protected: rooms #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('rooms') }}"> Room Management </a>
+{% endif %}
 
-          <a href="{{ url_for('customers') }}"> Customers </a>
+          {# RBAC protected: customers #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('customers') }}"> Customers </a>
+{% endif %}
 
-          <a href="{{ url_for('booking') }}"> Reservations </a>
+          {# RBAC protected: booking #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('booking') }}"> Reservations </a>
+{% endif %}
+          {# RBAC protected: ai_assistant #}
+{% if session.get('role') in ['Manager', 'Receptionist', 'Accountant', 'Staff'] %}
+<a href="{{ url_for('ai_assistant') }}">AI Hotel Assistant</a>
+{% endif %}
 
-          <div class="menu-heading">HOTEL OPERATIONS</div>
+          {% if session.get('role') == 'Manager' %}
+{# RBAC protected: manage_users #}
+{% if session.get('role') in ['Manager'] %}
+<a href="{{ url_for('manage_users') }}">User Management</a>
+{% endif %}
+{% endif %}
+<div class="menu-heading">HOTEL OPERATIONS</div>
 
-          <a href="{{ url_for('checkin') }}"> Check-in / Check-out </a>
+          {# RBAC protected: checkin #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('checkin') }}"> Check-in / Check-out </a>
+{% endif %}
 
-          <a href="{{ url_for('staff') }}"> Staff Management </a>
+          {# RBAC protected: staff #}
+{% if session.get('role') in ['Manager'] %}
+<a href="{{ url_for('staff') }}"> Staff Management </a>
+{% endif %}
 
-          <a href="{{ url_for('suppliers') }}"> Supplier Management </a>
+          {# RBAC protected: suppliers #}
+{% if session.get('role') == 'Manager' %}
+<a href="{{ url_for('suppliers') }}"> Supplier Management </a>
+{% endif %}
 
-          <a href="{{ url_for('restaurant') }}"> Restaurant </a>
+          {# RBAC protected: restaurant #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('restaurant') }}"> Restaurant </a>
+{% endif %}
 
-          <a href="{{ url_for('sales') }}"> Sales & Purchases </a>
+          {# RBAC protected: sales #}
+{% if session.get('role') == 'Manager' %}
+<a href="{{ url_for('sales') }}"> Sales & Purchases </a>
+{% endif %}
 
-          <a href="{{ url_for('billing') }}"> Billing & Payments </a>
+          {# RBAC protected: billing #}
+{% if session.get('role') == 'Manager' %}
+<a href="{{ url_for('billing') }}"> Billing & Payments </a>
+{% endif %}
 
-          <a href="{{ url_for('reports') }}"> Reports </a>
+          {# RBAC protected: reports #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a href="{{ url_for('reports') }}"> Reports </a>
+{% endif %}
         </nav>
 
         <div class="sidebar-bottom">
@@ -88,34 +128,34 @@
             <p>Here is an overview of your hotel activities.</p>
           </div>
 
-          <div class="welcome-symbol">✦</div>
+          <div class="welcome-symbol">WELCOME</div>
         </section>
 
         <!-- Statistics Cards -->
         <section class="stats-grid">
           <div class="stat-card">
-            <div class="stat-icon">▣</div>
+            <div class="stat-icon">ROOM</div>
             <p>Total Rooms</p>
             <h2>{{ rooms }}</h2>
             <small>Rooms registered in system</small>
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon">♙</div>
+            <div class="stat-icon">USER</div>
             <p>Total Customers</p>
             <h2>{{ customers }}</h2>
             <small>Registered customers</small>
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon">▤</div>
+            <div class="stat-icon">BOOK</div>
             <p>Total Bookings</p>
             <h2>{{ bookings }}</h2>
             <small>All booking records</small>
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon">♧</div>
+            <div class="stat-icon">STAFF</div>
             <p>Total Staff</p>
             <h2>{{ staff }}</h2>
             <small>Staff members registered</small>
@@ -128,47 +168,68 @@
           <p>Access frequently used hotel operations.</p>
 
           <div class="quick-grid">
-            <a href="{{ url_for('rooms') }}" class="quick-card">
-              <span>▣</span>
+            {# RBAC protected: rooms #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('rooms') }}" class="quick-card">
+              <span>ROOM</span>
               <h3>Manage Rooms</h3>
               <p>Add and view hotel rooms</p>
             </a>
+{% endif %}
 
-            <a href="{{ url_for('customers') }}" class="quick-card">
-              <span>♙</span>
+            {# RBAC protected: customers #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('customers') }}" class="quick-card">
+              <span>USER</span>
               <h3>Manage Customers</h3>
               <p>Register and view customers</p>
             </a>
+{% endif %}
 
-            <a href="{{ url_for('booking') }}" class="quick-card">
-              <span>▤</span>
+            {# RBAC protected: booking #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('booking') }}" class="quick-card">
+              <span>BOOK</span>
               <h3>New Reservation</h3>
               <p>Create a hotel booking</p>
             </a>
+{% endif %}
 
-            <a href="{{ url_for('checkin') }}" class="quick-card">
-              <span>✓</span>
+            {# RBAC protected: checkin #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('checkin') }}" class="quick-card">
+              <span>CHECK</span>
               <h3>Guest Check-in</h3>
               <p>Manage guest arrival and departure</p>
             </a>
+{% endif %}
 
-            <a href="{{ url_for('restaurant') }}" class="quick-card">
-              <span>♨</span>
+            {# RBAC protected: restaurant #}
+{% if session.get('role') in ['Manager', 'Receptionist'] %}
+<a href="{{ url_for('restaurant') }}" class="quick-card">
+              <span>FOOD</span>
               <h3>Restaurant</h3>
               <p>Manage food orders</p>
             </a>
+{% endif %}
 
-            <a href="{{ url_for('billing') }}" class="quick-card">
-              <span>₹</span>
+            {# RBAC protected: billing #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a href="{{ url_for('billing') }}" class="quick-card">
+              <span>Rs.</span>
               <h3>Billing</h3>
               <p>Manage bills and payments</p>
             </a>
+{% endif %}
 
-            <a href="{{ url_for('reports') }}" class="quick-card">
-              <span>▥</span>
+            {# RBAC protected: reports #}
+{% if session.get('role') in ['Manager', 'Accountant'] %}
+<a href="{{ url_for('reports') }}" class="quick-card">
+              <span>REPORT</span>
               <h3>View Reports</h3>
               <p>View hotel business reports</p>
             </a>
+{% endif %}
           </div>
         </section>
 
