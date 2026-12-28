@@ -7,3 +7,4 @@ hotel.db
 hotel.db-journal
 instance/
 .env
+PRIVATE_LOGIN_DETAILS.txt
