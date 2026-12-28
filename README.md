@@ -1,4 +1,4 @@
-﻿# 🏨 Hotel Management System with AI Assistant
+# AI-Powered Hotel Management System
 
 ### A Full-Stack Hotel Management & AI-Powered Business Intelligence Platform
 
@@ -10,7 +10,7 @@
 
 # 1. 📌 Project Overview
 
-The Hotel Management System is a full-stack web application developed to simplify, automate, and manage daily hotel operations through a centralized platform.
+The AI-Powered Hotel Management System is a full-stack web application designed to simplify, automate, and intelligently manage daily hotel operations through a centralized platform.
 
 The application integrates multiple hotel departments, including room management, customer management, bookings, staff management, restaurant operations, supplier management, purchases, sales, billing, payments, and reporting.
 
@@ -823,7 +823,7 @@ This project demonstrates practical implementation of full-stack development con
 
 **Education:** Bachelor of Computer Applications (BCA)
 
-**Project:** Hotel Management System with AI Assistant
+**Project:** AI-Powered Hotel Management System
 
 **Project Category:** Full-Stack Web Development | AI Integration | Business Intelligence
 
@@ -837,7 +837,7 @@ This project demonstrates practical implementation of full-stack development con
 
 **Project Repository:**
 
-[Hotel Management System with AI Assistant](https://github.com/priyarani-codes/Hotel-Management-System)
+[AI-Powered Hotel Management System](https://github.com/priyarani-codes/Hotel-Management-System)
 
 ---
 
@@ -853,7 +853,7 @@ Before production deployment, configure secure credentials, review access permis
 
 ## ⭐ Final Project Highlight
 
-The Hotel Management System demonstrates how a traditional hotel application can be transformed into an integrated AI-assisted management platform.
+The AI-Powered Hotel Management System demonstrates how traditional hotel operations can be transformed into an intelligent, integrated management platform.
 
 By combining hotel operations, AI-powered intelligence, cross-department analytics, role-based access control, operational alerts, predictive insights, and business recommendations, the project aims to support smarter and more efficient hotel management.
 

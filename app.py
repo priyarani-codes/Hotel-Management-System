@@ -1482,7 +1482,7 @@ def download_report_excel():
     sheet = workbook.active
     sheet.title = "Hotel Report"
 
-    sheet["A1"] = "HOTEL MANAGEMENT SYSTEM"
+    sheet["A1"] = "AI-POWERED HOTEL MANAGEMENT SYSTEM"
     sheet["A1"].font = Font(bold=True, size=16)
 
     sheet["A2"] = report_type.upper() + " HOTEL REPORT"
@@ -1564,7 +1564,7 @@ def download_report_pdf():
     story = []
 
     story.append(
-        Paragraph("Hotel Management System", styles["Title"])
+        Paragraph("AI-Powered Hotel Management System", styles["Title"])
     )
     story.append(Spacer(1, 15))
 

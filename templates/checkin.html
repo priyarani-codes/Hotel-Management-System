@@ -82,8 +82,8 @@
       </div>
 
       <div style="display:flex; gap:12px; align-items:center; margin-top:20px;">
-        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
-        <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+        <a href="{{ url_for('dashboard') }}" class="back-dashboard-link">Back to Dashboard</a>
+        <a href="{{ url_for('logout') }}" class="logout-link logout-action-button">Logout</a>
       </div>
     </div>
   {% if session.get('role') in ['Manager', 'Receptionist', 'Accountant', 'Staff'] %}

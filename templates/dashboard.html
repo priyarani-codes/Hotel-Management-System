@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dashboard | Hotel Management System</title>
+    <title>Dashboard | AI-Powered Hotel Management System</title>
 
     <link
       rel="stylesheet"
@@ -18,7 +18,7 @@
         <div class="sidebar-brand">
           <div class="brand-icon">H</div>
           <div>
-            <h2>Grand Hotel</h2>
+            <h2>AI-Powered Hotel</h2>
             <small>Management System</small>
           </div>
         </div>
@@ -103,7 +103,7 @@
         <header class="topbar">
           <div>
             <h1>Dashboard</h1>
-            <p>Welcome to Hotel Management System</p>
+            <p>Welcome to AI-Powered Hotel Management System</p>
           </div>
 
           <div class="admin-profile">
@@ -128,34 +128,34 @@
             <p>Here is an overview of your hotel activities.</p>
           </div>
 
-          <div class="welcome-symbol">WELCOME</div>
+
         </section>
 
         <!-- Statistics Cards -->
         <section class="stats-grid">
           <div class="stat-card">
-            <div class="stat-icon">ROOM</div>
+            <div class="stat-icon">&#127976;</div>
             <p>Total Rooms</p>
             <h2>{{ rooms }}</h2>
             <small>Rooms registered in system</small>
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon">USER</div>
+            <div class="stat-icon">&#128101;</div>
             <p>Total Customers</p>
             <h2>{{ customers }}</h2>
             <small>Registered customers</small>
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon">BOOK</div>
+            <div class="stat-icon">&#128197;</div>
             <p>Total Bookings</p>
             <h2>{{ bookings }}</h2>
             <small>All booking records</small>
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon">STAFF</div>
+            <div class="stat-icon">&#129489;&#8205;&#128188;</div>
             <p>Total Staff</p>
             <h2>{{ staff }}</h2>
             <small>Staff members registered</small>
@@ -171,7 +171,7 @@
             {# RBAC protected: rooms #}
 {% if session.get('role') in ['Manager', 'Receptionist'] %}
 <a href="{{ url_for('rooms') }}" class="quick-card">
-              <span>ROOM</span>
+              <span>&#127976;</span>
               <h3>Manage Rooms</h3>
               <p>Add and view hotel rooms</p>
             </a>
@@ -180,7 +180,7 @@
             {# RBAC protected: customers #}
 {% if session.get('role') in ['Manager', 'Receptionist'] %}
 <a href="{{ url_for('customers') }}" class="quick-card">
-              <span>USER</span>
+              <span>&#128101;</span>
               <h3>Manage Customers</h3>
               <p>Register and view customers</p>
             </a>
@@ -189,7 +189,7 @@
             {# RBAC protected: booking #}
 {% if session.get('role') in ['Manager', 'Receptionist'] %}
 <a href="{{ url_for('booking') }}" class="quick-card">
-              <span>BOOK</span>
+              <span>&#128197;</span>
               <h3>New Reservation</h3>
               <p>Create a hotel booking</p>
             </a>
@@ -198,7 +198,7 @@
             {# RBAC protected: checkin #}
 {% if session.get('role') in ['Manager', 'Receptionist'] %}
 <a href="{{ url_for('checkin') }}" class="quick-card">
-              <span>CHECK</span>
+              <span>&#128276;</span>
               <h3>Guest Check-in</h3>
               <p>Manage guest arrival and departure</p>
             </a>
@@ -207,7 +207,7 @@
             {# RBAC protected: restaurant #}
 {% if session.get('role') in ['Manager', 'Receptionist'] %}
 <a href="{{ url_for('restaurant') }}" class="quick-card">
-              <span>FOOD</span>
+              <span>&#127860;</span>
               <h3>Restaurant</h3>
               <p>Manage food orders</p>
             </a>
@@ -216,7 +216,7 @@
             {# RBAC protected: billing #}
 {% if session.get('role') in ['Manager', 'Accountant'] %}
 <a href="{{ url_for('billing') }}" class="quick-card">
-              <span>Rs.</span>
+              <span>&#128179;</span>
               <h3>Billing</h3>
               <p>Manage bills and payments</p>
             </a>
@@ -225,7 +225,7 @@
             {# RBAC protected: reports #}
 {% if session.get('role') in ['Manager', 'Accountant'] %}
 <a href="{{ url_for('reports') }}" class="quick-card">
-              <span>REPORT</span>
+              <span>&#128202;</span>
               <h3>View Reports</h3>
               <p>View hotel business reports</p>
             </a>
@@ -234,7 +234,7 @@
         </section>
 
         <footer class="dashboard-footer">
-          Hotel Management System | Project Dashboard | 2026
+          AI-Powered Hotel Management System | Project Dashboard | 2026
         </footer>
       </main>
     </div>

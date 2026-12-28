@@ -16,7 +16,7 @@
       <div class="topbar">
         <h2>Restaurant & Room Service</h2>
         <div style="display:flex; align-items:center; gap:12px;">
-          <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+          <a href="{{ url_for('dashboard') }}" class="back-dashboard-link">Back to Dashboard</a>
           <a href="{{ url_for('logout') }}"
              style="background:#b91c1c; color:white; padding:9px 16px; border-radius:6px; text-decoration:none; font-weight:600;">
             Logout
@@ -84,7 +84,7 @@
           </div>
 
           <div class="form-group">
-            <label>Price per Item (â‚¹)</label>
+            <label>Price per Item (&#8377;)</label>
 
             <input
               type="number"
@@ -140,9 +140,9 @@
 
                 <td>{{ order.quantity }}</td>
 
-                <td>â‚¹{{ "%.2f"|format(order.price) }}</td>
+                <td>&#8377;{{ "%.2f"|format(order.price) }}</td>
 
-                <td>â‚¹{{ "%.2f"|format(order.price * order.quantity) }}</td>
+                <td>&#8377;{{ "%.2f"|format(order.price * order.quantity) }}</td>
 
                 <td>{{ order.order_date }}</td>
 

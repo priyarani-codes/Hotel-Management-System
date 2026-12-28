@@ -12,7 +12,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>
 
-  <body>
+  <body class="reports-page">
     <div class="main-content">
       <header class="topbar">
         <div>
@@ -34,7 +34,7 @@
 
       <div style="display:flex; gap:15px; margin-bottom:20px;">
         <a href="{{ url_for('ai_assistant') }}" style="color:#142b4a; font-weight:700; background:#e5edf7; padding:10px 16px; border-radius:7px; text-decoration:none; border:1px solid #9aafc8;">AI Hotel Assistant</a>
-        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+        <a href="{{ url_for('dashboard') }}" class="back-dashboard-link">Back to Dashboard</a>
       </div>
       {% with messages = get_flashed_messages(with_categories=true) %} {% for
       category, message in messages %}
@@ -43,28 +43,28 @@
 
       <section class="stats-grid">
         <div class="stat-card">
-          <div class="stat-icon">ROOM</div>
+          <div class="stat-icon">&#127976;</div>
           <p>Total Rooms</p>
           <h2>{{ total_rooms }}</h2>
           <small>Registered hotel rooms</small>
         </div>
 
         <div class="stat-card">
-          <div class="stat-icon">USER</div>
+          <div class="stat-icon">&#128101;</div>
           <p>Total Customers</p>
           <h2>{{ total_customers }}</h2>
           <small>Registered customers</small>
         </div>
 
         <div class="stat-card">
-          <div class="stat-icon">BOOK</div>
+          <div class="stat-icon">&#128197;</div>
           <p>Total Bookings</p>
           <h2>{{ total_bookings }}</h2>
           <small>Total booking records</small>
         </div>
 
         <div class="stat-card">
-          <div class="stat-icon">STAFF</div>
+          <div class="stat-icon">&#129489;&#8205;&#128188;</div>
           <p>Total Staff</p>
           <h2>{{ total_staff }}</h2>
           <small>Registered staff members</small>
@@ -77,21 +77,21 @@
 
         <div class="stats-grid">
           <div class="stat-card">
-            <div class="stat-icon">Rs.</div>
+            <div class="stat-icon">&#128176;</div>
             <p>Paid Revenue</p>
             <h2>Rs. {{ "%.2f"|format(revenue) }}</h2>
             <small>Payments marked as Paid</small>
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon">DOWN</div>
+            <div class="stat-icon">&#128722;</div>
             <p>Purchase Cost</p>
             <h2>Rs. {{ "%.2f"|format(purchase_cost) }}</h2>
             <small>Recorded supplier purchases</small>
           </div>
 
           <div class="stat-card">
-            <div class="stat-icon">UP</div>
+            <div class="stat-icon">&#128200;</div>
             <p>Sales Amount</p>
             <h2>Rs. {{ "%.2f"|format(sales_amount) }}</h2>
             <small>Recorded sales transactions</small>
@@ -165,56 +165,56 @@
       <h2>Download Automated Reports</h2>
         <p>Download your hotel reports in PDF or Excel format.</p>
 
-        <div class="stats-grid">
-          <div class="stat-card">
+        <div class="report-download-grid">
+          <div class="report-download-card">
             <h3>Daily Report</h3>
             <p>Today's hotel performance.</p>
             {# RBAC protected: download_report_pdf #}
 {% if session.get('role') in ['Manager', 'Accountant'] %}
-<a href="{{ url_for('download_report_pdf', type='daily') }}">
+<a href="{{ url_for('download_report_pdf', type='daily') }}" class="download-action-button">
               Download PDF
             </a>
 {% endif %}
             <br /><br />
             {# RBAC protected: download_report_excel #}
 {% if session.get('role') in ['Manager', 'Accountant'] %}
-<a href="{{ url_for('download_report_excel', type='daily') }}">
+<a href="{{ url_for('download_report_excel', type='daily') }}" class="download-action-button">
               Download Excel
             </a>
 {% endif %}
           </div>
 
-          <div class="stat-card">
+          <div class="report-download-card">
             <h3>Weekly Report</h3>
             <p>Last 7 days performance.</p>
             {# RBAC protected: download_report_pdf #}
 {% if session.get('role') in ['Manager', 'Accountant'] %}
-<a href="{{ url_for('download_report_pdf', type='weekly') }}">
+<a href="{{ url_for('download_report_pdf', type='weekly') }}" class="download-action-button">
               Download PDF
             </a>
 {% endif %}
             <br /><br />
             {# RBAC protected: download_report_excel #}
 {% if session.get('role') in ['Manager', 'Accountant'] %}
-<a href="{{ url_for('download_report_excel', type='weekly') }}">
+<a href="{{ url_for('download_report_excel', type='weekly') }}" class="download-action-button">
               Download Excel
             </a>
 {% endif %}
           </div>
 
-          <div class="stat-card">
+          <div class="report-download-card">
             <h3>Monthly Report</h3>
             <p>Current month's performance.</p>
             {# RBAC protected: download_report_pdf #}
 {% if session.get('role') in ['Manager', 'Accountant'] %}
-<a href="{{ url_for('download_report_pdf', type='monthly') }}">
+<a href="{{ url_for('download_report_pdf', type='monthly') }}" class="download-action-button">
               Download PDF
             </a>
 {% endif %}
             <br /><br />
             {# RBAC protected: download_report_excel #}
 {% if session.get('role') in ['Manager', 'Accountant'] %}
-<a href="{{ url_for('download_report_excel', type='monthly') }}">
+<a href="{{ url_for('download_report_excel', type='monthly') }}" class="download-action-button">
               Download Excel
             </a>
 {% endif %}
@@ -243,11 +243,11 @@
       </section>
 
       <p>
-        <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+        <a href="{{ url_for('dashboard') }}" class="back-dashboard-link">← Back to Dashboard</a>
       </p>
 
       <footer class="dashboard-footer">
-        Hotel Management System | Reports | 2026
+        AI-Powered Hotel Management System | Reports | 2026
       </footer>
     </div>
     <script>

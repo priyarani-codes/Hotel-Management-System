@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Management | Grand Hotel</title>
+    <title>User Management | AI-Powered Hotel Management System</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
@@ -14,7 +14,7 @@
                 <p>Create and manage hotel login accounts</p>
             </div>
             <div style="display:flex; align-items:center; gap:12px;">
-          <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+          <a href="{{ url_for('dashboard') }}" class="back-dashboard-link">Back to Dashboard</a>
           <a href="{{ url_for('logout') }}"
              style="background:#b91c1c; color:white; padding:9px 16px; border-radius:6px; text-decoration:none; font-weight:600;">
             Logout
@@ -57,7 +57,7 @@
                     </select>
                 </div>
 
-                <button type="submit">Create Account</button>
+                <button type="submit" class="action-button">Create Account</button>
 
                 <script>
                     const roleSelect = document.getElementById("role");
