@@ -732,10 +732,12 @@ Security features include:
 
 - Password hashing.
 - Session-based authentication.
-- Role-based authorization.
+- Role-Based Access Control (RBAC).
 - Protected application routes.
-- Restricted AI information access.
+- CSRF protection on POST forms using Flask-WTF.
+- Secure session cookie settings (HttpOnly and SameSite).
 - Environment-based secret key configuration.
+- Debug mode disabled by default.
 - Private API key configuration.
 - Git ignore rules for private files.
 
