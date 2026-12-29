@@ -1,4 +1,4 @@
-﻿import os
+import os
 import sqlite3
 import math
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, send_file
@@ -22,6 +22,11 @@ load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY")
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE='Lax',
+    SESSION_COOKIE_SECURE=os.getenv('SESSION_COOKIE_SECURE', 'False').lower() == 'true'
+)
 @app.after_request
 def add_no_cache_headers(response):
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
@@ -6525,4 +6530,4 @@ if __name__ == "__main__":
 
     Timer(1, lambda: webbrowser.open("http://127.0.0.1:5000")).start()
 
-    app.run(debug=True, use_reloader=False)
+    app.run(debug=os.getenv("FLASK_DEBUG", "False").lower() == "true", use_reloader=False)
