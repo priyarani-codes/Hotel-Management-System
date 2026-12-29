@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -52,7 +52,7 @@
           </div>
 
           <div class="form-group">
-            <label>Room Charges (₹)</label>
+            <label>Room Charges (&#8377;)</label>
             <input
               type="number"
               name="room_charges"
@@ -63,7 +63,7 @@
           </div>
 
           <div class="form-group">
-            <label>Food Charges (₹)</label>
+            <label>Food Charges (&#8377;)</label>
             <input
               type="number"
               name="food_charges"
@@ -75,7 +75,7 @@
           </div>
 
           <div class="form-group">
-            <label>Other Charges (₹)</label>
+            <label>Other Charges (&#8377;)</label>
             <input
               type="number"
               name="other_charges"
@@ -106,7 +106,7 @@
               <option value="">Select Bill</option>
               {% for bill in bills %}
               <option value="{{ bill.id }}">
-                Bill #{{ bill.id }} - {{ bill.customer_name }} - ₹{{
+                Bill #{{ bill.id }} - {{ bill.customer_name }} - &#8377;{{
                 "%.2f"|format(bill.total_amount) }}
               </option>
               {% endfor %}
@@ -114,7 +114,7 @@
           </div>
 
           <div class="form-group">
-            <label>Payment Amount (₹)</label>
+            <label>Payment Amount (&#8377;)</label>
             <input
               type="number"
               name="amount"
@@ -132,14 +132,6 @@
               <option value="UPI">UPI</option>
               <option value="Card">Card</option>
               <option value="Bank Transfer">Bank Transfer</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Payment Status</label>
-            <select name="payment_status" required>
-              <option value="Pending">Pending</option>
-              <option value="Paid">Paid</option>
             </select>
           </div>
 
@@ -169,10 +161,10 @@
                 <td>{{ bill.id }}</td>
                 <td>{{ bill.booking_number }}</td>
                 <td>{{ bill.customer_name }}</td>
-                <td>₹{{ "%.2f"|format(bill.room_charges) }}</td>
-                <td>₹{{ "%.2f"|format(bill.food_charges) }}</td>
-                <td>₹{{ "%.2f"|format(bill.other_charges) }}</td>
-                <td>₹{{ "%.2f"|format(bill.total_amount) }}</td>
+                <td>&#8377;{{ "%.2f"|format(bill.room_charges) }}</td>
+                <td>&#8377;{{ "%.2f"|format(bill.food_charges) }}</td>
+                <td>&#8377;{{ "%.2f"|format(bill.other_charges) }}</td>
+                <td>&#8377;{{ "%.2f"|format(bill.total_amount) }}</td>
                 <td>{{ bill.bill_date }}</td>
               </tr>
               {% else %}
@@ -204,7 +196,7 @@
               <tr>
                 <td>{{ payment.id }}</td>
                 <td>{{ payment.bill_number }}</td>
-                <td>₹{{ "%.2f"|format(payment.amount) }}</td>
+                <td>&#8377;{{ "%.2f"|format(payment.amount) }}</td>
                 <td>{{ payment.payment_method }}</td>
                 <td>{{ payment.payment_status }}</td>
                 <td>{{ payment.payment_date }}</td>
@@ -222,7 +214,7 @@
   {% if session.get('role') in ['Manager', 'Receptionist', 'Accountant', 'Staff'] %}
 <a href="{{ url_for('ai_assistant') }}"
    style="position:fixed; bottom:22px; right:22px; z-index:9999; background:#142b4a; color:white; font-weight:700; padding:12px 18px; border-radius:9px; text-decoration:none; border:1px solid #9aafc8; box-shadow:0 3px 10px rgba(0,0,0,0.2);">
-   🤖 AI Hotel Assistant
+   AI Hotel Assistant
 </a>
 {% endif %}
 </body>

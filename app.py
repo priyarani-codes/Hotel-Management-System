@@ -1170,101 +1170,113 @@ def billing():
     connection = get_db_connection()
 
     if request.method == "POST":
-        booking_id = request.form.get("booking_id")
-        room_charges = request.form.get("room_charges", "0")
-        food_charges = request.form.get("food_charges", "0")
-        other_charges = request.form.get("other_charges", "0")
-        payment_amount = request.form.get("payment_amount", "0")
-        payment_method = request.form.get("payment_method", "Cash")
+        action = request.form.get("action", "create_bill")
 
         try:
-            room_charges = float(room_charges)
-            food_charges = float(food_charges)
-            other_charges = float(other_charges)
-            payment_amount = float(payment_amount)
+            if action == "create_bill":
+                booking_id = request.form.get("booking_id")
+                room_charges = float(request.form.get("room_charges", "0"))
+                food_charges = float(request.form.get("food_charges", "0"))
+                other_charges = float(request.form.get("other_charges", "0"))
 
-            amounts = [
-                room_charges,
-                food_charges,
-                other_charges,
-                payment_amount
-            ]
+                amounts = [room_charges, food_charges, other_charges]
 
-            if any(
-                value < 0 or not math.isfinite(value)
-                for value in amounts
-            ):
-                raise ValueError
+                if not booking_id or any(
+                    value < 0 or not math.isfinite(value)
+                    for value in amounts
+                ):
+                    raise ValueError
 
-            booking_record = connection.execute(
-                "SELECT * FROM bookings WHERE id = ?",
-                (booking_id,)
-            ).fetchone()
-
-            if not booking_record:
-                flash("Booking not found.", "danger")
-
-            else:
-                existing_bill = connection.execute(
-                    "SELECT id FROM bills WHERE booking_id = ?",
+                booking = connection.execute(
+                    "SELECT id FROM bookings WHERE id = ?",
                     (booking_id,)
                 ).fetchone()
 
-                if existing_bill:
-                    flash("A bill already exists for this booking.", "warning")
-
+                if not booking:
+                    flash("Booking not found.", "danger")
                 else:
-                    total_amount = (
-                        room_charges + food_charges + other_charges
-                    )
+                    existing_bill = connection.execute(
+                        "SELECT id FROM bills WHERE booking_id = ?",
+                        (booking_id,)
+                    ).fetchone()
 
-                    if payment_amount > total_amount:
-                        flash(
-                            "Payment cannot exceed the bill amount.",
-                            "danger"
-                        )
-
+                    if existing_bill:
+                        flash("A bill already exists for this booking.", "warning")
                     else:
-                        cursor = connection.execute(
+                        total_amount = sum(amounts)
+
+                        connection.execute(
                             """INSERT INTO bills
                             (booking_id, room_charges, food_charges,
                              other_charges, total_amount, bill_date)
                             VALUES (?, ?, ?, ?, ?, ?)""",
                             (
-                                booking_id,
-                                room_charges,
-                                food_charges,
-                                other_charges,
-                                total_amount,
+                                booking_id, room_charges, food_charges,
+                                other_charges, total_amount,
                                 datetime.now().strftime("%Y-%m-%d")
                             )
                         )
-
-                        bill_id = cursor.lastrowid
-
-                        if payment_amount > 0:
-                            payment_status = (
-                                "Paid"
-                                if payment_amount == total_amount
-                                else "Pending"
-                            )
-
-                            connection.execute(
-                                """INSERT INTO payments
-                                (bill_id, amount, payment_method,
-                                 payment_status, payment_date)
-                                VALUES (?, ?, ?, ?, ?)""",
-                                (
-                                    bill_id,
-                                    payment_amount,
-                                    payment_method,
-                                    payment_status,
-                                    datetime.now().strftime("%Y-%m-%d")
-                                )
-                            )
-
                         connection.commit()
                         flash("Bill created successfully!", "success")
+
+            elif action == "record_payment":
+                bill_id = request.form.get("bill_id")
+                amount = float(request.form.get("amount", "0"))
+                payment_method = request.form.get("payment_method", "")
+
+                if (
+                    not bill_id
+                    or amount <= 0
+                    or not math.isfinite(amount)
+                    or payment_method not in [
+                        "Cash", "UPI", "Card", "Bank Transfer"
+                    ]
+                ):
+                    raise ValueError
+
+                bill = connection.execute(
+                    "SELECT id, total_amount FROM bills WHERE id = ?",
+                    (bill_id,)
+                ).fetchone()
+
+                if not bill:
+                    flash("Bill not found.", "danger")
+                else:
+                    paid_result = connection.execute(
+                        """SELECT COALESCE(SUM(amount), 0)
+                        FROM payments
+                        WHERE bill_id = ?
+                        AND payment_status = 'Paid'""",
+                        (bill_id,)
+                    ).fetchone()
+
+                    paid_amount = paid_result[0]
+                    remaining_amount = bill["total_amount"] - paid_amount
+
+                    if amount > remaining_amount + 0.000001:
+                        flash(
+                            "Payment exceeds the remaining bill balance.",
+                            "danger"
+                        )
+                    else:
+                        payment_status = "Paid"
+
+                        connection.execute(
+                            """INSERT INTO payments
+                            (bill_id, amount, payment_method,
+                             payment_status, payment_date)
+                            VALUES (?, ?, ?, ?, ?)""",
+                            (
+                                bill_id, amount, payment_method,
+                                payment_status,
+                                datetime.now().strftime("%Y-%m-%d")
+                            )
+                        )
+                        connection.commit()
+                        flash("Payment recorded successfully!", "success")
+
+            else:
+                flash("Invalid billing action.", "danger")
 
         except (ValueError, TypeError):
             flash("Please enter valid billing details.", "danger")
@@ -1273,7 +1285,9 @@ def billing():
         return redirect(url_for("billing"))
 
     bills = connection.execute(
-        """SELECT bills.*, customers.name AS customer_name,
+        """SELECT bills.*,
+        bills.booking_id AS booking_number,
+        customers.name AS customer_name,
         bookings.check_in, bookings.check_out
         FROM bills
         JOIN bookings ON bills.booking_id = bookings.id
@@ -1282,7 +1296,9 @@ def billing():
     ).fetchall()
 
     booking_list = connection.execute(
-        """SELECT bookings.id, customers.name, rooms.room_number
+        """SELECT bookings.id,
+        customers.name AS customer_name,
+        rooms.room_number
         FROM bookings
         JOIN customers ON bookings.customer_id = customers.id
         JOIN rooms ON bookings.room_id = rooms.id
@@ -1291,7 +1307,9 @@ def billing():
     ).fetchall()
 
     payments = connection.execute(
-        """SELECT payments.*, bills.total_amount
+        """SELECT payments.*,
+        payments.bill_id AS bill_number,
+        bills.total_amount
         FROM payments
         JOIN bills ON payments.bill_id = bills.id
         ORDER BY payments.id DESC"""
@@ -1306,8 +1324,6 @@ def billing():
         payments=payments
     )
 
-
-# ---------------------------------
 # REPORTS
 # ---------------------------------
 
@@ -3593,7 +3609,13 @@ def get_staff_information(message):
             "list all employees",
             "show employees",
             "list employees",
-            "employee list"
+            "employee list",
+            "show staff",
+            "list staff",
+            "staff information",
+            "information staff",
+            "show information",
+            "list staff members"
         ]):
 
             staff_list = connection.execute(
