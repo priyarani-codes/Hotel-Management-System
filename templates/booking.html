@@ -86,6 +86,7 @@
             action="{{ url_for('booking') }}"
             class="data-form"
           >
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
               <label>Select Customer</label>
               <select name="customer_id" required>
@@ -185,6 +186,7 @@
                         );
                       "
                     >
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                       <button type="submit" class="cancel-button">
                         Cancel
                       </button>

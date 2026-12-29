@@ -169,6 +169,7 @@
           <h2>Add New Staff Member</h2>
 
           <form method="POST" action="{{ url_for('staff') }}" class="data-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
               <label>Employee Name</label>
               <input
@@ -302,6 +303,7 @@
                         action="{{ url_for('edit_staff', staff_id=member.id) }}"
                         class="data-form"
                       >
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="form-group">
                           <label>Employee Name</label>
                           <input
@@ -377,6 +379,7 @@
                         );
                       "
                     >
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                       <button type="submit" class="primary-button">
                         Delete
                       </button>

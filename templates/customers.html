@@ -86,6 +86,7 @@
             action="{{ url_for('customers') }}"
             class="data-form"
           >
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
               <label>Full Name</label>
               <input

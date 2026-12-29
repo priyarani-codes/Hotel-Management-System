@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 from database.db import init_db
 from openai import OpenAI
 from dotenv import load_dotenv
+from flask_wtf.csrf import CSRFProtect
 # ---------------------------------
 load_dotenv()
 
@@ -27,6 +28,8 @@ app.config.update(
     SESSION_COOKIE_SAMESITE='Lax',
     SESSION_COOKIE_SECURE=os.getenv('SESSION_COOKIE_SECURE', 'False').lower() == 'true'
 )
+
+csrf = CSRFProtect(app)
 @app.after_request
 def add_no_cache_headers(response):
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"

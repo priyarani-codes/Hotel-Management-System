@@ -85,6 +85,7 @@
           <h2>Record New Sale</h2>
 
           <form method="POST" action="{{ url_for('sales') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="record_type" value="sale" />
 
             <div class="form-group">
@@ -121,6 +122,7 @@
           <h2>Record New Purchase</h2>
 
           <form method="POST" action="{{ url_for('sales') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="record_type" value="purchase" />
 
             <div class="form-group">

@@ -81,6 +81,7 @@
           <h2>Add New Room</h2>
 
           <form method="POST" action="{{ url_for('rooms') }}" class="data-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
               <label>Room Number</label>
               <input

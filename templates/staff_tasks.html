@@ -102,6 +102,7 @@
             action="{{ url_for('staff_tasks') }}"
             class="data-form"
           >
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
               <label>Select Employee</label>
               <select name="staff_id" required>
@@ -203,6 +204,7 @@
                   <td>{{ task.due_date or '-' }}</td>
                   <td>
                     <form method="POST" action="{{ url_for('staff_tasks') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                       <input
                         type="hidden"
                         name="action"

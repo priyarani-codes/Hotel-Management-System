@@ -36,6 +36,7 @@
         <h3 class="section-title">Generate New Bill</h3>
 
         <form method="POST" class="data-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="action" value="create_bill" />
 
           <div class="form-group">
@@ -98,6 +99,7 @@
         <h3 class="section-title">Record Payment</h3>
 
         <form method="POST" class="data-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="action" value="record_payment" />
 
           <div class="form-group">
